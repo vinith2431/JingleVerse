@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jingleverse.local/contracts/actions.schema.json",
+  "title": "JingleVerseAction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["actionId", "phaseId", "type", "data"],
+  "properties": {
+    "actionId": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "phaseId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": ["set_vibe", "start", "respond", "advance", "add_ornament"]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "set_vibe" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["vibe"],
+            "properties": {
+              "vibe": {
+                "type": "string",
+                "enum": ["cozy", "playful", "competitive"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "start" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["duration"],
+            "properties": {
+              "duration": {
+                "type": "string",
+                "enum": ["short", "standard"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "respond" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["optionIndex"],
+            "properties": {
+              "optionIndex": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "advance" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "add_ornament" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["color", "shareText"],
+            "properties": {
+              "color": {
+                "type": "string",
+                "enum": ["gold", "red", "green", "blue", "silver"]
+              },
+              "shareText": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": ["string", "null"],
+                "maxLength": 100
+              }
+            },
+            "not": {
+              "required": ["shareText", "text"],
+              "properties": {
+                "shareText": { "const": false },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

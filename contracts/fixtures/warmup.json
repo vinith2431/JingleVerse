@@ -1,0 +1,52 @@
+{
+  "roomId": "11111111-1111-4111-8111-111111111111",
+  "name": "Cozy Cabin",
+  "version": 7,
+  "selfId": "user-b",
+  "hostId": "user-a",
+  "serverNowMs": 1800000022000,
+  "phase": "WARMUP",
+  "phaseId": 3,
+  "phaseEndsAtMs": 1800000045000,
+  "members": [
+    { "id": "user-a", "displayName": "Ash", "vibe": "cozy" },
+    { "id": "user-b", "displayName": "Bea", "vibe": "cozy" },
+    { "id": "user-c", "displayName": "Cam", "vibe": "playful" }
+  ],
+  "eligibleCount": 3,
+  "myVibe": "cozy",
+  "plan": {
+    "source": "bedrock",
+    "tone": "cozy",
+    "warmupTitle": "Festive traditions poll",
+    "quizTitle": "Christmas & winter basics",
+    "questionCount": 1,
+    "ornamentPrompt": "Share a warm holiday wish"
+  },
+  "current": {
+    "promptId": "festive_traditions_poll",
+    "prompt": "Which holiday moment feels coziest to you?",
+    "options": [
+      "Hot cocoa by the tree lights",
+      "Christmas movie marathon",
+      "Baking holiday cookies",
+      "Board games with friends"
+    ]
+  },
+  "myAnswer": 0,
+  "answeredCount": 2,
+  "reveal": {
+    "counts": [1, 1, 0, 0]
+  },
+  "scores": [
+    { "memberId": "user-a", "displayName": "Ash", "points": 0 },
+    { "memberId": "user-b", "displayName": "Bea", "points": 0 },
+    { "memberId": "user-c", "displayName": "Cam", "points": 0 }
+  ],
+  "ornaments": [],
+  "myOrnamentSubmitted": false,
+  "canStart": false,
+  "canRespond": false,
+  "canAdvance": false,
+  "canAddOrnament": false
+}
