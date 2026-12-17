@@ -1,0 +1,48 @@
+{
+  "roomId": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "Christmas Party",
+  "version": 3,
+  "createdAtMs": 1797500000000,
+  "updatedAtMs": 1797500020000,
+  "expiresAt": 1797586400,
+  "visibility": "private",
+  "hostId": "user-001",
+  "inviteHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "members": {
+    "user-001": {
+      "displayName": "Vinith",
+      "vibe": null,
+      "joinedAtMs": 1797500000000
+    },
+    "user-002": {
+      "displayName": "Snowman",
+      "vibe": null,
+      "joinedAtMs": 1797500010000
+    },
+    "user-003": {
+      "displayName": "Rudolph",
+      "vibe": null,
+      "joinedAtMs": 1797500020000
+    }
+  },
+  "eligibleMemberIds": [],
+  "phase": "LOBBY",
+  "phaseId": 1,
+  "phaseStartedAtMs": 1797500000000,
+  "phaseEndsAtMs": null,
+  "duration": null,
+  "generation": null,
+  "plan": null,
+  "warmup": null,
+  "questions": [],
+  "currentQuestionIndex": null,
+  "roundAnswers": {},
+  "scoreByMemberId": {
+    "user-001": 0,
+    "user-002": 0,
+    "user-003": 0
+  },
+  "scoredPhaseIds": [],
+  "ornaments": {},
+  "completedAtMs": null
+}

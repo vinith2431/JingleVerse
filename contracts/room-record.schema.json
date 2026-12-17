@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JingleVerse Internal Room Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId", "name", "version", "createdAtMs",
+    "updatedAtMs", "expiresAt", "visibility",
+    "hostId", "inviteHash", "members",
+    "eligibleMemberIds", "phase", "phaseId",
+    "phaseStartedAtMs", "phaseEndsAtMs",
+    "duration", "generation", "plan",
+    "warmup", "questions", "currentQuestionIndex",
+    "roundAnswers", "scoreByMemberId",
+    "scoredPhaseIds", "ornaments", "completedAtMs"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAtMs": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updatedAtMs": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "visibility": {
+      "const": "private"
+    },
+    "hostId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inviteHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "members": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 6,
+      "additionalProperties": {
+        "$ref": "#/$defs/member"
+      }
+    },
+    "eligibleMemberIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 6,
+      "items": {
+        "type": "string"
+      }
+    },
+    "phase": {
+      "enum": [
+        "LOBBY",
+        "PLANNING",
+        "WARMUP",
+        "QUIZ_QUESTION",
+        "QUIZ_REVEAL",
+        "ORNAMENTS",
+        "COMPLETE"
+      ]
+    },
+    "phaseId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "phaseStartedAtMs": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "phaseEndsAtMs": {
+      "$ref": "#/$defs/nullableTimestamp"
+    },
+    "duration": {
+      "enum": ["short", "standard", null]
+    },
+    "generation": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/generation"}
+      ]
+    },
+    "plan": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/plan"}
+      ]
+    },
+    "warmup": {
+      "type": ["object", "null"]
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {"type": "object"}
+    },
+    "currentQuestionIndex": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "roundAnswers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "maxProperties": 6,
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "scoreByMemberId": {
+      "type": "object",
+      "maxProperties": 6,
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "scoredPhaseIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "ornaments": {
+      "type": "object",
+      "maxProperties": 6,
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "completedAtMs": {
+      "$ref": "#/$defs/nullableTimestamp"
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nullableTimestamp": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName",
+        "vibe",
+        "joinedAtMs"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "vibe": {
+          "enum": [
+            "cozy",
+            "playful",
+            "competitive",
+            null
+          ]
+        },
+        "joinedAtMs": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "deadlineMs",
+        "inputAggregate"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "deadlineMs": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "inputAggregate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cozy",
+            "playful",
+            "competitive"
+          ],
+          "properties": {
+            "cozy": {"type": "integer", "minimum": 0, "maximum": 6},
+            "playful": {"type": "integer", "minimum": 0, "maximum": 6},
+            "competitive": {"type": "integer", "minimum": 0, "maximum": 6}
+          }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "warmupId",
+        "quizPackId",
+        "questionCount",
+        "ornamentPromptId",
+        "tone",
+        "source"
+      ],
+      "properties": {
+        "warmupId": {"type": "string", "minLength": 1},
+        "quizPackId": {"type": "string", "minLength": 1},
+        "questionCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "ornamentPromptId": {"type": "string", "minLength": 1},
+        "tone": {
+          "enum": ["cozy", "playful", "competitive"]
+        },
+        "source": {
+          "enum": ["bedrock", "fallback"]
+        }
+      }
+    }
+  }
+}
