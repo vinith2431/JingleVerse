@@ -221,3 +221,11 @@ POST /rooms/{roomId}/actions
 - Update fixtures whenever schemas change.
 - Run tests before pushing.
 - Request review from affected team members.
+
+## Timed polling and local development
+
+Send the last stored version as sinceVersion. In LOBBY and COMPLETE the server can return changed=false. While a deadline exists the server returns changed=true and a fresh room even if the version matches. Replace the cached view on every changed=true response. A matching version is not a reason to ignore it.
+
+Use serverNowMs and phaseEndsAtMs for countdowns. Honor the refreshed canAdvance, canRespond and canAddOrnament flags. When permitted, submit advance with the current phaseId and empty data. On STALE_PHASE fetch the latest view. Never increment phaseId locally.
+
+Only on the loopback server, send X-Demo-User with user-001 through user-006 instead of a bearer token. The AWS API requires a Cognito access token. GET /health is local only.
