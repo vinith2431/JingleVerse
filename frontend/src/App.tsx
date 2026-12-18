@@ -18,6 +18,7 @@ import Activities from './pages/Activities'
 import Warmup from './pages/Warmup'
 import Trivia from './pages/Trivia'
 import SharedTree from './pages/SharedTree'
+import Planning from './pages/Planning'
 
 import './App.css'
 
@@ -232,6 +233,7 @@ function App() {
       <Route path="/join-room" element={<JoinRoom />} />
       <Route path="/room" element={<Room />} />
       <Route path="/activities" element={<Activities />} />
+      <Route path="/planning" element={<Planning />} />
       <Route path="/warmup" element={<Warmup />} />
       <Route path="/trivia" element={<Trivia />} />
       <Route path="/shared-tree" element={<SharedTree />} />
