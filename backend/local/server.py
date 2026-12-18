@@ -12,7 +12,8 @@ from urllib.parse import urlsplit, parse_qsl
 from uuid import uuid4
 
 from app import build_service, create_handler, respond
-from local.fakes import InMemoryRepository, StubDomain
+from local.fakes import InMemoryRepository
+from domain.adapter import build_domain
 
 
 HOST = "127.0.0.1"
@@ -41,7 +42,7 @@ def create_local_handler():
     """Create an isolated backend without AWS dependencies."""
 
     repository = InMemoryRepository()
-    domain = StubDomain()
+    domain = build_domain()
 
     service = build_service(
         repository=repository,

@@ -336,3 +336,56 @@ def test_security_headers(api):
     assert headers["Cache-Control"] == "no-store"
     assert headers["X-Content-Type-Options"] == "nosniff"
     assert headers["X-Request-Id"]
+
+
+def test_real_game_through_http_with_no_write_at_deadlines(api, monkeypatch):
+    import time
+    from domain.engine import QUIZ_REVEAL_MIN_MS
+
+    now = [1_800_000_000_000]
+    monkeypatch.setattr(time, "time_ns", lambda: now[0] * 1_000_000)
+    created = create_room(api)
+    path = "/rooms/" + created["room"]["roomId"]
+    guest = "user-002"
+    status, joined, _ = api("POST", path + "/join", user=guest, data={
+        "displayName": "Snowman", "inviteToken": created["inviteToken"]
+    })
+    assert status == 200, joined
+
+    def action(view, kind, data=None, user="user-001"):
+        status, payload, _ = api("POST", path + "/actions", user=user, data={
+            "actionId": str(uuid4()), "phaseId": view["phaseId"],
+            "type": kind, "data": data or {}
+        })
+        assert status == 200, payload
+        return payload["room"]
+
+    def poll(view, user="user-001"):
+        status, payload, _ = api("GET", path + "?sinceVersion=" + str(view["version"]), user=user)
+        assert status == 200 and payload["changed"], payload
+        assert payload["room"]["version"] == view["version"]
+        return payload["room"]
+
+    warm = action(joined["room"], "start", {"duration": "short"})
+    assert warm["phase"] == "WARMUP" and warm["plan"]["source"] == "fallback"
+    now[0] = warm["phaseEndsAtMs"] - 1
+    assert poll(warm)["canRespond"]
+    now[0] += 1
+    expired = poll(warm, guest)
+    assert expired["canAdvance"] and not expired["canRespond"]
+    quiz = action(expired, "advance", user=guest)
+    assert quiz["phase"] == "QUIZ_QUESTION" and "correctIndex" not in quiz["current"]
+    action(quiz, "respond", {"optionIndex": 0})
+    action(quiz, "respond", {"optionIndex": 1}, guest)
+    reveal = action(quiz, "advance")
+    assert reveal["phase"] == "QUIZ_REVEAL" and not reveal["canAdvance"]
+    now[0] += QUIZ_REVEAL_MIN_MS
+    assert poll(reveal)["canAdvance"] and not poll(reveal, guest)["canAdvance"]
+    tree = action(reveal, "advance")
+    assert tree["phase"] == "ORNAMENTS" and tree["canAddOrnament"]
+    tree = action(tree, "add_ornament", {"color": "gold", "shareText": False})
+    now[0] = tree["phaseEndsAtMs"]
+    assert not poll(tree, guest)["canAddOrnament"]
+    done = action(tree, "advance")
+    assert done["phase"] == "COMPLETE" and len(done["ornaments"]) == 1
+    assert api("GET", path + "?sinceVersion=" + str(done["version"]))[1]["changed"] is False

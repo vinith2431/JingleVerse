@@ -2,7 +2,7 @@
 
 **Member 2:** Vinith Tiwari  
 **Role:** Backend, AWS platform, security and integration  
-**Branch:** `feature/platform`  
+**Original branch:** `feature/platform`
 **Repository:** [JingleVerse](https://github.com/vinith2431/JingleVerse)
 
 ## 1. File checklist
@@ -16,7 +16,7 @@
 - [x] `backend/repository.py` — Database abstraction and DynamoDB implementation.
 - [x] `backend/local/fakes.py` — Local development mocks.
 - [x] `backend/rooms.py` — Room creation, joining, reading and mutation.
-- [ ] `backend/generation_service.py` — AI planning orchestration (code supplied; test confirmation pending).
+- [x] `backend/generation_service.py` — AI planning orchestration.
 
 ### Test files
 
@@ -26,7 +26,7 @@
 - [x] `backend/tests/platform/test_repository.py` — Persistence and conditional writes.
 - [x] Local fake repository and domain tests under `backend/tests/platform/`.
 - [x] `backend/tests/platform/test_rooms.py` — Room management.
-- [ ] `backend/tests/platform/test_generation.py` — Generation, fallback and concurrency (code supplied; test confirmation pending).
+- [x] `backend/tests/platform/test_generation.py` — Generation, fallback and concurrency.
 
 ## 2. Files and functions
 
@@ -288,6 +288,24 @@ Action data covers vibe selection, starting the session, submitting a response, 
   Rechecks the reservation and uses conditional writes to commit WARMUP, or performs deadline recovery.  
   Retries database conflicts without repeating AI inference and ignores obsolete results.
 
+### 2.9 `backend/app.py`
+
+- `handler` and `get_production_service` handle Lambda events and construct the real DynamoDB and domain dependencies.
+- `create_handler` and `build_service` wire injected dependencies for local HTTP and tests.
+- `_handle`, `dispatch`, `extract_room_id` and `validated_body` enforce the API boundary and select a service operation.
+- `get_request_id`, `respond` and `handle_error` normalize responses and keep internal errors private.
+
+### 2.10 `backend/local/server.py`
+
+- `create_local_handler` runs the real domain engine with in-memory rooms and deterministic planning.
+- `resolve_route` and `build_event` translate loopback requests into HTTP API events with demo identities.
+- `LocalRequestHandler` checks origins and request limits. `create_server` and `main` start the loopback listener.
+
+### 2.11 `tools/staging_smoke.py`
+
+- `login` signs in test accounts with SRP and optionally confirms registration.
+- `play` exercises both players through COMPLETE. `main` compares the result with a consistent DynamoDB read.
+
 ## 3. Functionality checklist
 
 - [x] Shared backend/domain interface.
@@ -306,20 +324,21 @@ Action data covers vibe selection, starting the session, submitting a response, 
 - [x] Bounded database conflict retries.
 - [x] Local development with mock dependencies.
 - [x] Planning reservation on party start.
-- [ ] Confirm AI orchestration and fallback tests.
-- [ ] Confirm expired generation and late-response recovery tests.
-- [ ] Confirm no repeat AI inference on database conflicts.
+- [x] Confirm AI orchestration and fallback tests.
+- [x] Confirm expired generation and late-response recovery tests.
+- [x] Confirm no repeat AI inference on database conflicts.
 
-## 4. Remaining files and work
+## 4. Release checklist
 
-- [ ] `backend/app.py` — HTTP API and Lambda entry point.
-- [ ] Integrate Member 3's real `DomainPort` implementation.
-- [ ] Verify deployment dependencies in `backend/requirements.txt` and development requirements.
-- [ ] `infra/template.yaml` — SAM infrastructure for Lambda, API Gateway, Cognito, DynamoDB and IAM.
-- [ ] `.github/workflows/checks.yml` — Automated CI checks.
-- [ ] `docs/deployment.md` — Deployment and teardown instructions.
-- [ ] `docs/integration-results.md` — End-to-end test and staging results.
-- [ ] Deploy and verify the AWS backend.
+- [x] `backend/app.py` — HTTP API and Lambda entry point.
+- [x] Integrate Member 3's real `DomainPort` implementation.
+- [x] Verify deployment dependencies in `backend/requirements.txt` and development requirements.
+- [x] `infra/template.yaml` — SAM infrastructure for Lambda, API Gateway, Cognito, DynamoDB and IAM.
+- [x] `.github/workflows/checks.yml` — Automated CI checks.
+- [x] `docs/deployment.md` — Deployment and teardown instructions.
+- [x] `docs/integration-results.md` — End-to-end test and staging results.
+- [x] Deploy the original staging stack and check JWT rejection and CORS.
+- [ ] Redeploy the timer fix, run tools/staging_smoke.py and verify live Bedrock.
 - [ ] Connect Member 1's frontend to the deployed API.
 
 ## 5. Run all platform tests
@@ -331,5 +350,3 @@ PYTHONPATH="$PWD/backend" python -m pytest --rootdir="$PWD" backend/tests/platfo
 ```
 
 ---
-
-**Inventory note:** This checklist is based on the files and functions built during our implementation steps and the reported local test results. It covers the known functions, including service helpers, but the local Git working tree was not available to independently enumerate every private helper or Pydantic validator. Individual test functions are intentionally excluded.

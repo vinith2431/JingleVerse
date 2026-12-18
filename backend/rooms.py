@@ -218,7 +218,9 @@ class RoomService:
 
         now_ms = self.clock_ms()
 
-        if since_version == room["version"]:
+        # Timed views can change permissions without any write, including
+        # host-only early advancement during the reveal. Refresh on each poll.
+        if since_version == room["version"] and room["phaseEndsAtMs"] is None:
             return {
                 "changed": False,
                 "version": room["version"],
