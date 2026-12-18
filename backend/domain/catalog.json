@@ -1,0 +1,284 @@
+{
+  "version": "1.0.0",
+  "tones": ["cozy", "playful", "competitive"],
+  "ornamentColors": ["gold", "red", "green", "blue", "silver"],
+  "warmups": [
+    {
+      "id": "festive_traditions_poll",
+      "title": "Festive traditions poll",
+      "tone": "cozy",
+      "description": "Gentle poll about cozy holiday traditions.",
+      "prompt": "Which holiday moment feels coziest to you?",
+      "options": [
+        "Hot cocoa by the tree lights",
+        "Christmas movie marathon",
+        "Baking holiday cookies",
+        "Board games with friends"
+      ]
+    },
+    {
+      "id": "playful_party_poll",
+      "title": "Holiday party vibe poll",
+      "tone": "playful",
+      "description": "Lighthearted poll about fun winter group activities.",
+      "prompt": "If our group had an extra hour tonight, what would you pick?",
+      "options": [
+        "Ugly sweater photo challenge",
+        "Holiday charades or guessing games",
+        "Secret snack swap",
+        "Decorating gingerbread houses"
+      ]
+    },
+    {
+      "id": "competitive_warm_poll",
+      "title": "Winter showdown poll",
+      "tone": "competitive",
+      "description": "Quick warm-up poll before a lively trivia challenge.",
+      "prompt": "Which festive skill gives you the biggest edge tonight?",
+      "options": [
+        "Classic holiday movie memory",
+        "Fast emoji decoding",
+        "Christmas song lyrics",
+        "General winter trivia"
+      ]
+    }
+  ],
+  "quizPacks": [
+    {
+      "id": "winter_easy",
+      "title": "Christmas & winter basics",
+      "category": "emoji_decoding",
+      "difficulty": "easy",
+      "tone": "cozy",
+      "description": "Gentle mix of an easy Christmas emoji puzzle and winter basics.",
+      "questions": [
+        {
+          "id": "emoji_home_alone",
+          "prompt": "Decode this Christmas movie: 🎄 + 👦 + 🏠 + 😱",
+          "options": [
+            "Elf",
+            "Home Alone",
+            "The Polar Express",
+            "How the Grinch Stole Christmas"
+          ],
+          "correctIndex": 1,
+          "explanation": "In Home Alone (1990), Kevin is accidentally left behind at home for Christmas."
+        },
+        {
+          "id": "winter_season_cycle",
+          "prompt": "Which season comes immediately after autumn in the four-season cycle?",
+          "options": [
+            "Spring",
+            "Winter",
+            "Summer",
+            "Autumn"
+          ],
+          "correctIndex": 1,
+          "explanation": "In the four-season cycle, autumn transitions into winter before spring arrives."
+        },
+        {
+          "id": "winter_snow_crystals",
+          "prompt": "How many main sides or points does a classic symmetric snowflake crystal have?",
+          "options": [
+            "Four",
+            "Six",
+            "Eight",
+            "Ten"
+          ],
+          "correctIndex": 1,
+          "explanation": "Ice molecules bond in a hexagonal lattice, giving classic snowflakes six-fold symmetry."
+        }
+      ]
+    },
+    {
+      "id": "emoji_decode_christmas",
+      "title": "Holiday Emoji Decoder",
+      "category": "emoji_decoding",
+      "difficulty": "easy",
+      "tone": "playful",
+      "description": "Playful Christmas movie and character emoji decoding puzzles.",
+      "questions": [
+        {
+          "id": "emoji_polar_express",
+          "prompt": "Decode this Christmas movie: 🚂 + ❄️ + 🎫 + 🔔",
+          "options": [
+            "Home Alone",
+            "The Polar Express",
+            "Elf",
+            "Klaus"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Polar Express centers on a magical snow train, a golden ticket, and a silver sleigh bell."
+        },
+        {
+          "id": "emoji_rudolph",
+          "prompt": "Decode this classic holiday character: 🦌 + 🔴 + 💡 + 🛷",
+          "options": [
+            "Frosty the Snowman",
+            "The Grinch",
+            "Rudolph the Red-Nosed Reindeer",
+            "Ebenezer Scrooge"
+          ],
+          "correctIndex": 2,
+          "explanation": "Rudolph is famous for his glowing red nose guiding Santa's sleigh."
+        },
+        {
+          "id": "emoji_frosty",
+          "prompt": "Decode this classic holiday character: ⛄ + 🎩 + 🥕 + ❄️",
+          "options": [
+            "Frosty the Snowman",
+            "Jack Skellington",
+            "Buddy the Elf",
+            "Santa Claus"
+          ],
+          "correctIndex": 0,
+          "explanation": "Frosty the Snowman comes to life when an old silk hat is placed on his head."
+        }
+      ]
+    },
+    {
+      "id": "christmas_trivia_basic",
+      "title": "Cozy Christmas Trivia",
+      "category": "trivia",
+      "difficulty": "easy",
+      "tone": "cozy",
+      "description": "Warm, approachable trivia on classic Christmas stories and songs.",
+      "questions": [
+        {
+          "id": "trivia_carol_author",
+          "prompt": "Who wrote the 1843 novella 'A Christmas Carol' featuring Ebenezer Scrooge?",
+          "options": [
+            "Charles Dickens",
+            "Mark Twain",
+            "Jane Austen",
+            "Lewis Carroll"
+          ],
+          "correctIndex": 0,
+          "explanation": "Charles Dickens published 'A Christmas Carol' in London in December 1843."
+        },
+        {
+          "id": "trivia_december_date",
+          "prompt": "On which date is Christmas Day celebrated annually in the Gregorian calendar?",
+          "options": [
+            "December 24",
+            "December 25",
+            "December 26",
+            "January 1"
+          ],
+          "correctIndex": 1,
+          "explanation": "Christmas Day is observed each year on December 25."
+        },
+        {
+          "id": "trivia_jingle_bells_vehicle",
+          "prompt": "In the classic song 'Jingle Bells', what vehicle appears in the opening line?",
+          "options": [
+            "A golden carriage",
+            "A one-horse open sleigh",
+            "A steam train",
+            "A wooden wagon"
+          ],
+          "correctIndex": 1,
+          "explanation": "The song opens with 'Dashing through the snow, in a one-horse open sleigh'."
+        }
+      ]
+    },
+    {
+      "id": "christmas_trivia_medium",
+      "title": "Holiday Challenge Trivia",
+      "category": "trivia",
+      "difficulty": "medium",
+      "tone": "competitive",
+      "description": "Slightly trickier trivia for competitive holiday groups.",
+      "questions": [
+        {
+          "id": "trivia_tchaikovsky_ballet",
+          "prompt": "Which holiday ballet composed by Pyotr Ilyich Tchaikovsky premiered in December 1892?",
+          "options": [
+            "Swan Lake",
+            "The Nutcracker",
+            "Sleeping Beauty",
+            "Coppélia"
+          ],
+          "correctIndex": 1,
+          "explanation": "Tchaikovsky's 'The Nutcracker' premiered at the Mariinsky Theatre in December 1892."
+        },
+        {
+          "id": "trivia_twelve_days_first",
+          "prompt": "In 'The Twelve Days of Christmas', what gift is given on the first day?",
+          "options": [
+            "Two turtle doves",
+            "A partridge in a pear tree",
+            "Five golden rings",
+            "Three French hens"
+          ],
+          "correctIndex": 1,
+          "explanation": "Each verse begins with 'On the first day of Christmas... a partridge in a pear tree'."
+        },
+        {
+          "id": "trivia_reindeer_count_poem",
+          "prompt": "Before Rudolph was created in 1939, how many reindeer pulled Santa's sleigh in the 1823 poem 'A Visit from St. Nicholas'?",
+          "options": [
+            "Six",
+            "Eight",
+            "Nine",
+            "Twelve"
+          ],
+          "correctIndex": 1,
+          "explanation": "The 1823 poem names eight reindeer: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donder, and Blitzen."
+        }
+      ]
+    }
+  ],
+  "ornamentPrompts": [
+    {
+      "id": "wish_for_friends",
+      "tone": "cozy",
+      "prompt": "Share a warm holiday wish",
+      "description": "Invites a kind optional message for friends on the shared tree."
+    },
+    {
+      "id": "favorite_memory_wish",
+      "tone": "playful",
+      "prompt": "Add a cheerful winter note",
+      "description": "Invites a lighthearted optional holiday memory or cheer."
+    },
+    {
+      "id": "celebrate_group",
+      "tone": "competitive",
+      "prompt": "Celebrate the cabin crew",
+      "description": "Invites an optional shout-out to celebrate completing the challenge."
+    }
+  ],
+  "spinPrompts": [
+    {
+      "id": "spin_truth_memory",
+      "category": "truth",
+      "prompt": "What is one small holiday food, movie, or song that always puts you in a good mood?"
+    },
+    {
+      "id": "spin_truth_gift",
+      "category": "truth",
+      "prompt": "What is the most thoughtful or funny gift you remember giving or receiving?"
+    },
+    {
+      "id": "spin_dare_santa_laugh",
+      "category": "dare",
+      "prompt": "Type or perform your most festive 'Ho Ho Ho!' greeting for the cabin."
+    },
+    {
+      "id": "spin_dare_emoji_story",
+      "category": "dare",
+      "prompt": "Describe your ideal winter break using only three emojis in chat or out loud."
+    },
+    {
+      "id": "spin_challenge_carol",
+      "category": "challenge",
+      "prompt": "Name three classic Christmas songs or winter movies in 10 seconds."
+    },
+    {
+      "id": "spin_challenge_compliment",
+      "category": "challenge",
+      "prompt": "Give a quick holiday shout-out to someone else in the room."
+    }
+  ]
+}
