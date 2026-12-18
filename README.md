@@ -1,10 +1,10 @@
 # JingleVerse
 
-Host a private Christmas party for two to six people. Guests vote on the mood, answer a warmup and short quiz, then decorate a shared tree. A server-side game engine controls deadlines and scoring. The optional Amazon Bedrock planner chooses activities from a curated catalog. A deterministic planner handles offline play and provider failures.
+Host a private Christmas party for two to six people. Guests vote on the mood, answer a warmup and short quiz, then decorate a shared tree. A server-side game engine controls deadlines and scoring. On AWS staging, Lambda calls Groq (GPT-OSS 20B) to choose activities from a curated catalog based on group preferences. A deterministic planner handles offline play and provider failures.
 
 ## What works in this snapshot
 
-The API runs a full party locally. The React screens are a prototype with simulated login and room data. Launching the UI alone does not exercise the API. Use the HTTP tests or staging check below to verify gameplay.
+Two authenticated players completed a staging game with Groq, matching scores, shared ornaments and verified DynamoDB persistence. See the [test record](docs/integration-results.md). The API also runs a full party locally. The React screens are a prototype with simulated login and room data. Launching the UI alone does not exercise the API. Use the HTTP tests or staging check below to verify gameplay.
 
 ## Local setup
 
@@ -28,7 +28,7 @@ npm run build
 npm run dev
 ```
 
-Open http://localhost:5173. The local API uses X-Demo-User with user-001 through user-006. It binds to loopback, loses rooms on restart and never calls Bedrock. Never expose this demo identity mechanism publicly.
+Open http://localhost:5173. The local API uses X-Demo-User with user-001 through user-006. It binds to loopback, loses rooms on restart and uses the offline planner. Never expose this demo identity mechanism publicly.
 
 ## Architecture and release
 

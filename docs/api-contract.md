@@ -177,7 +177,8 @@ POST /rooms/{roomId}/actions
 
 ## AI Generation
 
-- Amazon Bedrock provides optional party planning.
+- When a plan is present, `room.plan.source` is `groq`, `bedrock` or `fallback`. Before planning completes, `room.plan` can be null.
+- Staging uses Groq. The client should render all three sources using the same fields.
 - Use deterministic fallback when generation fails.
 - Validate generated content.
 - Prevent duplicate generation reservations.

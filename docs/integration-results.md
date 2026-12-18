@@ -1,21 +1,31 @@
 # Integration results
 
-Base snapshot b4f5506. PR #2 was merged as 5cdae06 according to the supplied Git log.
+## Groq release · PR #4
 
-| Check | Evidence |
-|---|---|
-| Baseline | 161 backend tests passed |
-| Platform repair | 162 passed including the real HTTP game and deadline regression |
-| Two-user smoke sequence | Local handler reached COMPLETE at version 16 with fallback planning and matching final views |
-| Frontend | npm ci and npm run build passed on Node 24 |
-| Earlier AWS staging | Operator reported UPDATE_COMPLETE, active Lambda and table, HTTP 401 without credentials, and HTTP 204 for localhost preflight |
+The integration commit is `c75e504`. GitHub merged it into `main` at `31a6bdc`. The staging test ran before the merge. The exact deployed artifact hash was not recorded.
 
-The staging observations predate this change. The tests use in-memory or simulated AWS dependencies. A successful build does not verify live authentication or browser integration.
+| Check | Observed result |
+| --- | --- |
+| Local backend suite | 164 passed |
+| PR #4 | Backend and frontend checks passed |
+| Infrastructure | SAM lint and container build passed. The Sydney staging stack reported `UPDATE_COMPLETE`. |
+| Direct Groq check | 2/2 passed with strict output. Cozy Short returned cozy with one question. Competitive Standard returned competitive with two. |
+| Staging | Two Cognito users completed a party through the deployed API. The strict check reported `Planner source: groq` and verified shared scores, ornaments and DynamoDB persistence. |
 
-## Release checklist
+The staging run of `python tools/staging_smoke.py --require-groq` observed these room versions.
 
-- [ ] Review the GitHub checks and redeploy the updated Lambda.
-- [ ] Run the two-user staging check. Record UTC date, revision, planner source and result without tokens or invite links.
-- [ ] Confirm the Bedrock path with the optional strict check before claiming live AI.
-- [ ] Configure the hosted web origin, verify preflight and run a complete party in separate browser sessions.
-- [ ] Check CloudWatch for errors, remove test accounts after use and document any limitations.
+| Phase | Version |
+| --- | ---: |
+| WARMUP | 6 |
+| QUIZ_QUESTION | 9 |
+| QUIZ_REVEAL | 12 |
+| ORNAMENTS | 13 |
+| COMPLETE | 16 |
+
+The earlier fallback run also passed. Bedrock Nova Lite rejected both direct requests. AWS reported `NOT_AUTHORIZED` for Nova Lite, Micro and Pro. No live Bedrock success is claimed.
+
+## Browser release checks
+
+- [ ] Set the exact hosted HTTPS origin and verify the browser preflight.
+- [ ] Sign in from three separate sessions, join by invite and compare timers, scores and ornaments through completion.
+- [ ] Record the deployed revision, UTC time and outcome without passwords, tokens or invite links.

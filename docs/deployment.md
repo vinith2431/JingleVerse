@@ -8,10 +8,33 @@ aws sts get-caller-identity
 aws cloudformation describe-stacks --stack-name jingleverse-staging --query 'Stacks[0].[StackStatus,Parameters]'
 ```
 
-If login expired, use aws login --profile jingleverse --region ap-southeast-2. Keep the existing frontend origin and planner settings unless intentionally changing them. Below are the original staging defaults. Replace the origin with the exact HTTPS web origin when hosting, without a trailing slash.
+If login expired, use aws login --profile jingleverse --region ap-southeast-2. Keep the existing frontend origin and planner settings unless intentionally changing them. The example below uses the tested Groq configuration. Leave `PlannerEnabled=false` for Groq. Set both flags to false for offline planning. Never enable both providers.
+
+### First-time Groq setup
+
+Skip this step if the staging key is already stored. The helper tests two live plans and creates a SecureString at `/jingleverse-staging/groq-api-key` only after both pass. It checks the team account and refuses to overwrite an existing key. For another deployment, review the account guard and parameter path first. Keep keys out of Git, SAM arguments, frontend variables and screenshots.
+
+```bash
+read -rsp "Groq key: " GROQ_API_KEY
+echo
+export GROQ_API_KEY
+python tools/groq_check.py --save-staging
+unset GROQ_API_KEY
+```
+
+### Update staging
+
+Check the parameter metadata before building.
+
+```bash
+aws ssm get-parameter --name /jingleverse-staging/groq-api-key --query 'Parameter.[Name,Type,Version]'
+```
+
+Use the current origin for an existing deployment. Replace the origin with the exact HTTPS web origin when hosting, without a trailing slash.
 
 ```bash
 export FRONTEND_ORIGIN=http://localhost:5173
+export GROQ_ENABLED=true
 export PLANNER_ENABLED=false
 export PLANNER_MODEL_ID=""
 PYTHONPATH=backend python -m pytest backend/tests -q &&
@@ -21,7 +44,7 @@ sam deploy --template-file .aws-sam/build/template.yaml \
   --stack-name jingleverse-staging --profile "$AWS_PROFILE" --region "$AWS_REGION" \
   --resolve-s3 --capabilities CAPABILITY_IAM --confirm-changeset \
   --no-fail-on-empty-changeset --parameter-overrides Environment=staging \
-  "FrontendOrigin=$FRONTEND_ORIGIN" "PlannerEnabled=$PLANNER_ENABLED" \
+  "FrontendOrigin=$FRONTEND_ORIGIN" "GroqEnabled=$GROQ_ENABLED" "PlannerEnabled=$PLANNER_ENABLED" \
   ${PLANNER_MODEL_ID:+"PlannerModelId=$PLANNER_MODEL_ID"} "PlannerRegion=$AWS_REGION"
 ```
 
@@ -40,10 +63,10 @@ Run only on a staging account you control. This creates a room with 24-hour expi
 
 ```bash
 uv pip install -r tools/requirements-smoke.txt
-python tools/staging_smoke.py
+python tools/staging_smoke.py --require-groq
 ```
 
-Expect COMPLETE and a successful consistent DynamoDB read. To test AI, first verify the chosen direct foundation model supports Converse and invocation in Sydney. The current policy allows only that direct model ARN. Inference profiles require a separate IAM and template review. Set PLANNER_ENABLED=true and PLANNER_MODEL_ID to the verified model ID, rerun the release commands without resetting those variables, then run python tools/staging_smoke.py --require-bedrock. A fallback result fails that check. Restore the disabled setting if the model cannot be used.
+Expect COMPLETE and a successful consistent DynamoDB read. The strict Groq check requires `Planner source: groq`. Omit the flag to allow fallback. To test optional Bedrock, set GROQ_ENABLED=false and verify the chosen direct foundation model supports Converse and invocation in Sydney. The current policy allows only that direct model ARN. Inference profiles require a separate IAM and template review. Set PLANNER_ENABLED=true and PLANNER_MODEL_ID to the verified model ID, rerun the release commands without resetting those variables, then run python tools/staging_smoke.py --require-bedrock. A fallback result fails that check. Restore the disabled setting if the model cannot be used.
 
 ## After judging
 
