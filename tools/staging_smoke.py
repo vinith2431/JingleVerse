@@ -32,7 +32,7 @@ def login(client, outputs, label):
     return srp.authenticate_user()["AuthenticationResult"]["AccessToken"]
 
 
-def play(call, require_ai=False):
+def play(call, required_source=None):
     created = call(0, "/rooms", {"name": "Staging check", "displayName": "Host"})
     path = "/rooms/" + created["room"]["roomId"]
     guest = call(1, path + "/join", {"displayName": "Guest", "inviteToken": created["inviteToken"]})["room"]
@@ -58,8 +58,8 @@ def play(call, require_ai=False):
                 raise SystemExit("Final views disagree or ornaments missing.")
             source = view["plan"]["source"]
             print("Planner source:", source)
-            if require_ai and source != "bedrock":
-                raise SystemExit("Bedrock result required but fallback was used.")
+            if required_source and source != required_source:
+                raise SystemExit(f"Expected {required_source}, got {source}")
             return view
         if phase in ("WARMUP", "QUIZ_QUESTION"):
             act(0, "respond", optionIndex=0)
@@ -82,7 +82,9 @@ def play(call, require_ai=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--require-bedrock", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--require-bedrock", action="store_true")
+    group.add_argument("--require-groq", action="store_true")
     args = parser.parse_args()
     session = boto3.Session(profile_name="jingleverse", region_name="ap-southeast-2")
     stack = session.client("cloudformation").describe_stacks(StackName="jingleverse-staging")["Stacks"][0]
@@ -91,7 +93,8 @@ def main():
     if not re.fullmatch(r"https://[a-z0-9]+\.execute-api\.ap-southeast-2\.amazonaws\.com", url):
         raise SystemExit("Unexpected staging endpoint.")
     print("Staging endpoint", url, "AI enabled", outputs["AiEnabled"])
-    if args.require_bedrock and outputs["AiEnabled"] != "true":
+    required = "groq" if args.require_groq else "bedrock" if args.require_bedrock else None
+    if required and outputs["AiEnabled"] != "true":
         raise SystemExit("Enable the planner in staging first.")
     client = session.client("cognito-idp")
     tokens = [login(client, outputs, label) for label in ("Host", "Guest")]
@@ -104,7 +107,7 @@ def main():
             raise SystemExit(f"API failed: HTTP {r.status_code}, request {r.headers.get('x-request-id', r.headers.get('apigw-requestid'))}")
         return r.json()
 
-    final = play(call, args.require_bedrock)
+    final = play(call, required)
     table = session.resource("dynamodb").Table(outputs["RoomTableName"])
     row = table.get_item(Key={"roomId": final["roomId"]}, ConsistentRead=True,
                          ProjectionExpression="#p, #v", ExpressionAttributeNames={

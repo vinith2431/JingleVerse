@@ -83,7 +83,7 @@ class GenerationService:
                         duration,
                     )
 
-                    source = "bedrock"
+                    source = getattr(getattr(self.domain, "provider", None), "source", "bedrock")
 
                 except Exception:
                     # Never log raw provider responses,

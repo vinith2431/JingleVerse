@@ -17,6 +17,11 @@ Parameters:
     Default: http://localhost:5173
     AllowedPattern: '^(https://[A-Za-z0-9.-]+(:[0-9]+)?|http://localhost(:[0-9]+)?)$'
 
+  GroqEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+
   PlannerEnabled:
     Type: String
     Default: 'false'
@@ -34,6 +39,11 @@ Parameters:
     Default: ap-southeast-2
 
 Rules:
+  SingleProvider:
+    Assertions:
+      - Assert: !Or [!Equals [!Ref GroqEnabled, 'false'], !Equals [!Ref PlannerEnabled, 'false']]
+        AssertDescription: Enable only one planner provider.
+
 
   RequirePlannerModel:
     RuleCondition: !Equals [!Ref PlannerEnabled, 'true']
@@ -42,6 +52,7 @@ Rules:
         AssertDescription: A model ID is required when Bedrock is enabled.
 
 Conditions:
+  UseGroq: !Equals [!Ref GroqEnabled, 'true']
 
   BedrockEnabled: !Equals [!Ref PlannerEnabled, 'true']
 
@@ -238,6 +249,14 @@ Resources:
                 Resource: !GetAtt LambdaLogGroup.Arn
 
               - !If
+                - UseGroq
+                - Sid: ReadGroqKey
+                  Effect: Allow
+                  Action: ssm:GetParameter
+                  Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AWS::StackName}/groq-api-key'
+                - !Ref 'AWS::NoValue'
+
+              - !If
 
                 - BedrockEnabled
 
@@ -369,6 +388,8 @@ Resources:
 
           BEDROCK_REGION: !Ref PlannerRegion
 
+          GROQ_PARAMETER: !If [UseGroq, !Sub '/${AWS::StackName}/groq-api-key', '']
+
           ENABLE_BEDROCK: !Ref PlannerEnabled
 
           LOG_LEVEL: INFO
@@ -451,6 +472,6 @@ Outputs:
     Value: !Ref ApiFunction
 
   AiEnabled:
-    Description: Bedrock feature flag
-    Value: !Ref PlannerEnabled
+    Description: AI feature flag
+    Value: !If [UseGroq, 'true', !Ref PlannerEnabled]
 
