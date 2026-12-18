@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "STALE_PHASE",
+    "message": "The party has moved to another phase."
+  },
+  "requestId": "fixture-request-001"
+}

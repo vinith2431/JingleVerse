@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: JingleVerse staging database and authentication foundation
+Parameters:
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues:
+    - staging
+    - production
+Resources:
+  RoomsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: roomId
+        AttributeType: S
+      KeySchema:
+      - AttributeName: roomId
+        KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+      - Key: Project
+        Value: JingleVerse
+      - Key: Environment
+        Value: !Ref 'Environment'
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-users'
+      UserPoolTier: LITE
+      UsernameAttributes:
+      - email
+      AutoVerifiedAttributes:
+      - email
+      UsernameConfiguration:
+        CaseSensitive: false
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+        - Name: verified_email
+          Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      DeletionProtection: INACTIVE
+      UserPoolTags:
+        Project: JingleVerse
+        Environment: !Ref 'Environment'
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub '${AWS::StackName}-web'
+      UserPoolId: !Ref 'UserPool'
+      GenerateSecret: false
+      ExplicitAuthFlows:
+      - ALLOW_USER_SRP_AUTH
+      - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 30
+      IdTokenValidity: 30
+      RefreshTokenValidity: 7
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+Outputs:
+  UserPoolId:
+    Description: Cognito user pool ID
+    Value: !Ref 'UserPool'
+  UserPoolClientId:
+    Description: Public web application client ID
+    Value: !Ref 'UserPoolClient'
+  AwsRegion:
+    Description: AWS deployment region
+    Value: !Ref 'AWS::Region'
+  RoomTableName:
+    Description: DynamoDB room table
+    Value: !Ref 'RoomsTable'

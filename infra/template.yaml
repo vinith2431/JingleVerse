@@ -1,0 +1,456 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: JingleVerse - Secure festive party platform
+
+Parameters:
+
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues:
+      - staging
+      - production
+
+  FrontendOrigin:
+    Type: String
+    Default: http://localhost:5173
+    AllowedPattern: '^(https://[A-Za-z0-9.-]+(:[0-9]+)?|http://localhost(:[0-9]+)?)$'
+
+  PlannerEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+
+  PlannerModelId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([A-Za-z0-9][A-Za-z0-9._:-]*)?$'
+
+  PlannerRegion:
+    Type: String
+    Default: ap-southeast-2
+
+Rules:
+
+  RequirePlannerModel:
+    RuleCondition: !Equals [!Ref PlannerEnabled, 'true']
+    Assertions:
+      - Assert: !Not [!Equals [!Ref PlannerModelId, '']]
+        AssertDescription: A model ID is required when Bedrock is enabled.
+
+Conditions:
+
+  BedrockEnabled: !Equals [!Ref PlannerEnabled, 'true']
+
+
+Resources:
+
+  # --------------------------------------------------
+  # DynamoDB
+  # --------------------------------------------------
+
+  RoomsTable:
+    Type: AWS::DynamoDB::Table
+
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+
+    Properties:
+
+      BillingMode: PAY_PER_REQUEST
+
+      AttributeDefinitions:
+        - AttributeName: roomId
+          AttributeType: S
+
+      KeySchema:
+        - AttributeName: roomId
+          KeyType: HASH
+
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+      Tags:
+        - Key: Project
+          Value: JingleVerse
+
+        - Key: Environment
+          Value: !Ref Environment
+
+
+  # --------------------------------------------------
+  # Cognito User Pool
+  # --------------------------------------------------
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+
+    Properties:
+
+      UserPoolName: !Sub '${AWS::StackName}-users'
+
+      UserPoolTier: LITE
+
+      UsernameAttributes:
+        - email
+
+      AutoVerifiedAttributes:
+        - email
+
+      UsernameConfiguration:
+        CaseSensitive: false
+
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+
+      DeletionProtection: INACTIVE
+
+      UserPoolTags:
+        Project: JingleVerse
+        Environment: !Ref Environment
+
+
+  # --------------------------------------------------
+  # Cognito Public Application Client
+  # --------------------------------------------------
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+
+    Properties:
+
+      ClientName: !Sub '${AWS::StackName}-web'
+
+      UserPoolId: !Ref UserPool
+
+      GenerateSecret: false
+
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+      PreventUserExistenceErrors: ENABLED
+
+      EnableTokenRevocation: true
+
+      AccessTokenValidity: 30
+      IdTokenValidity: 30
+      RefreshTokenValidity: 7
+
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+
+  # --------------------------------------------------
+  # CloudWatch Logs
+  # --------------------------------------------------
+
+  LambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+
+    Properties:
+
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api'
+
+      RetentionInDays: 7
+
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+
+    Properties:
+
+      LogGroupName: !Sub '/aws/apigateway/${AWS::StackName}'
+
+      RetentionInDays: 7
+
+
+  # --------------------------------------------------
+  # IAM - Least Privilege
+  # --------------------------------------------------
+
+  ApiExecutionRole:
+    Type: AWS::IAM::Role
+
+    Properties:
+
+      AssumeRolePolicyDocument:
+
+        Version: '2012-10-17'
+
+        Statement:
+          - Effect: Allow
+
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+
+            Action:
+              - sts:AssumeRole
+
+      Policies:
+
+        - PolicyName: RoomStorageAndLogs
+
+          PolicyDocument:
+
+            Version: '2012-10-17'
+
+            Statement:
+
+              - Sid: RoomStorage
+
+                Effect: Allow
+
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+
+                Resource: !GetAtt RoomsTable.Arn
+
+              - Sid: LambdaLogging
+
+                Effect: Allow
+
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+
+                Resource: !GetAtt LambdaLogGroup.Arn
+
+              - !If
+
+                - BedrockEnabled
+
+                - Sid: InvokePlannerModel
+
+                  Effect: Allow
+
+                  Action:
+                    - bedrock:InvokeModel
+
+                  Resource: !Sub 'arn:${AWS::Partition}:bedrock:${PlannerRegion}::foundation-model/${PlannerModelId}'
+
+                - !Ref 'AWS::NoValue'
+
+
+  # --------------------------------------------------
+  # API Gateway HTTP API
+  # --------------------------------------------------
+
+  PartyApi:
+    Type: AWS::Serverless::HttpApi
+
+    Properties:
+
+      StageName: '$default'
+
+      DefinitionBody:
+        openapi: '3.0.1'
+
+        info:
+          title: JingleVerse API
+          version: '1.0.0'
+
+        paths: {}
+
+      CorsConfiguration:
+
+        AllowOrigins:
+          - !Ref FrontendOrigin
+
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+        ExposeHeaders:
+          - X-Request-Id
+
+        MaxAge: 300
+
+        AllowCredentials: false
+
+      Auth:
+
+        DefaultAuthorizer: CognitoJwt
+
+        Authorizers:
+
+          CognitoJwt:
+
+            IdentitySource: '$request.header.Authorization'
+
+            JwtConfiguration:
+
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${UserPool}'
+
+              audience:
+                - !Ref UserPoolClient
+
+            AuthorizationScopes:
+              - aws.cognito.signin.user.admin
+
+      DefaultRouteSettings:
+
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+        DetailedMetricsEnabled: false
+
+      AccessLogSettings:
+
+        DestinationArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApiLogGroup}'
+
+        Format: >-
+          {"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","responseLatency":"$context.responseLatency"}
+
+
+  # --------------------------------------------------
+  # Lambda Backend
+  # --------------------------------------------------
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+
+    Metadata:
+      BuildMethod: makefile
+
+    Properties:
+
+      FunctionName: !Sub '${AWS::StackName}-api'
+
+      CodeUri: ../backend/
+
+      Handler: app.handler
+
+      Runtime: python3.12
+
+      Architectures:
+        - x86_64
+
+      MemorySize: 512
+
+      Timeout: 25
+
+      Role: !GetAtt ApiExecutionRole.Arn
+
+      Environment:
+
+        Variables:
+
+          ROOM_TABLE: !Ref RoomsTable
+
+          COGNITO_CLIENT_ID: !Ref UserPoolClient
+
+          BEDROCK_MODEL_ID: !Ref PlannerModelId
+
+          BEDROCK_REGION: !Ref PlannerRegion
+
+          ENABLE_BEDROCK: !Ref PlannerEnabled
+
+          LOG_LEVEL: INFO
+
+      Events:
+
+        CreateRoom:
+
+          Type: HttpApi
+
+          Properties:
+            ApiId: !Ref PartyApi
+            Path: /rooms
+            Method: POST
+            PayloadFormatVersion: '2.0'
+
+        JoinRoom:
+
+          Type: HttpApi
+
+          Properties:
+            ApiId: !Ref PartyApi
+            Path: /rooms/{roomId}/join
+            Method: POST
+            PayloadFormatVersion: '2.0'
+
+        ReadRoom:
+
+          Type: HttpApi
+
+          Properties:
+            ApiId: !Ref PartyApi
+            Path: /rooms/{roomId}
+            Method: GET
+            PayloadFormatVersion: '2.0'
+
+        RoomActions:
+
+          Type: HttpApi
+
+          Properties:
+            ApiId: !Ref PartyApi
+            Path: /rooms/{roomId}/actions
+            Method: POST
+            PayloadFormatVersion: '2.0'
+
+      Tags:
+        Project: JingleVerse
+        Environment: !Ref Environment
+
+
+# --------------------------------------------------
+# Deployment Outputs
+# --------------------------------------------------
+
+Outputs:
+
+  ApiBaseUrl:
+    Description: Base URL of JingleVerse API
+    Value: !Sub 'https://${PartyApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+
+  UserPoolId:
+    Description: Cognito user pool ID
+    Value: !Ref UserPool
+
+  UserPoolClientId:
+    Description: Public web application client ID
+    Value: !Ref UserPoolClient
+
+  AwsRegion:
+    Description: AWS deployment region
+    Value: !Ref 'AWS::Region'
+
+  RoomTableName:
+    Description: DynamoDB room table
+    Value: !Ref RoomsTable
+
+  FunctionName:
+    Description: Backend Lambda function
+    Value: !Ref ApiFunction
+
+  AiEnabled:
+    Description: Bedrock feature flag
+    Value: !Ref PlannerEnabled
+
