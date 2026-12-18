@@ -100,7 +100,7 @@ def finalize_plan(
     catalog: dict[str, Any],
 ) -> dict[str, Any]:
     """Commit a validated plan for a matching, unexpired PLANNING generation."""
-    if source not in ("bedrock", "fallback"):
+    if source not in ("bedrock", "groq", "fallback"):
         raise DomainError("INVALID_INPUT", f"Invalid plan source: {source}", 400)
 
     generation = room.get("generation") or {}

@@ -358,6 +358,10 @@ def get_production_service():
 
         catalog = load_catalog(str(catalog_path))
 
+        if os.getenv("GROQ_PARAMETER"):
+            from domain import groq_provider as provider
+            enabled = True
+
         domain = build_domain(
             provider,
             catalog,
