@@ -10,6 +10,7 @@ The domain package under `backend/domain/` is pure Python 3.12 logic implementin
 - `planner.py`: Preference aggregation, deterministic baseline selection, and strict schema/catalog validation for AI responses.
 - `engine.py`: Pure, immutable state transitions (`LOBBY -> PLANNING -> WARMUP -> QUIZ_QUESTION -> QUIZ_REVEAL -> ORNAMENTS -> COMPLETE`), deadline enforcement, single scoring (`scoredPhaseIds`), and consent-checked ornaments.
 - `projection.py`: Allowlisted per-viewer `RoomView` projection suppressing `inviteHash`, `generation` internals, pre-reveal answer keys, other players' choices, and unshared ornament text.
+- `groq_provider.py` selects catalog IDs using strict structured output. The eligible tones are tied for the highest vibe count. Short games use one question and standard games use one or two. The planner validates the selection before the engine accepts it.
 - `provider.py` / `adapter.py`: Lazy Bedrock Runtime `Converse` client (`1` SDK attempt, `3s` connect / `8s` read timeout) plus `FakePlannerProvider` and `build_domain()`.
 
 ## 2. Planner Preference Profile Comparison
@@ -20,7 +21,7 @@ The domain package under `backend/domain/` is pure Python 3.12 logic implementin
 | Playful Group | `cozy: 0, playful: 2, competitive: 1` | `standard` | `playful_party_poll` + `emoji_decode_christmas` (2 questions) + `favorite_memory_wish` | Focuses on lighthearted holiday emoji puzzles. |
 | Competitive Group | `cozy: 0, playful: 1, competitive: 2` | `standard` | `competitive_warm_poll` + `christmas_trivia_medium` (2 questions) + `celebrate_group` | Selects medium-difficulty Christmas trivia. |
 
-AI planning via Amazon Bedrock adds flexible selection across the four validated packs when enabled, while the deterministic planner guarantees identical reliability with zero hallucinated facts or answer keys.
+Groq is the verified staging provider. Bedrock remains optional. Both paths use the same catalog validator. If the provider fails, the deterministic planner selects activities locally.
 
 ## 3. Running Domain Tests & Simulation Harness
 

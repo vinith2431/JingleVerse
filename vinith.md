@@ -338,7 +338,10 @@ Action data covers vibe selection, starting the session, submitting a response, 
 - [x] `docs/deployment.md` — Deployment and teardown instructions.
 - [x] `docs/integration-results.md` — End-to-end test and staging results.
 - [x] Deploy the original staging stack and check JWT rejection and CORS.
-- [ ] Redeploy the timer fix, run tools/staging_smoke.py and verify live Bedrock.
+- [x] Verify Groq with two live profiles and the two-user staging test through COMPLETE.
+- [x] Store the Groq key as a SecureString and verify the deployed planner source.
+- [ ] Verify hosted CORS and run a three-player browser game.
+- [ ] Optional follow-up if Bedrock is needed — resolve model authorization and retest.
 - [ ] Connect Member 1's frontend to the deployed API.
 
 ## 5. Run all platform tests
