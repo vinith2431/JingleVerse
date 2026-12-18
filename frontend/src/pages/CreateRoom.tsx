@@ -8,7 +8,7 @@ import {
   Users,
   Sparkles,
 } from 'lucide-react'
-import '../CreateRoom.css'
+import '../assets/CreateRoom.css'
 
 function CreateRoom() {
   const navigate = useNavigate()

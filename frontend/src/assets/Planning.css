@@ -11,7 +11,7 @@
 
   background:
     linear-gradient(rgba(8, 18, 13, 0.55), rgba(8, 18, 13, 0.72)),
-    url('./christmas-lobby.png') center / cover no-repeat fixed;
+    radial-gradient(ellipse at top, #80613a, #174537 47%, #09251e) center / cover no-repeat fixed;
 }
 
 .planning-snow {

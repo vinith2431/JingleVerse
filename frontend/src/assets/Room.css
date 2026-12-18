@@ -15,7 +15,7 @@
       rgba(10, 15, 13, 0.48),
       rgba(10, 15, 13, 0.62)
     ),
-    url('./christmas-lobby.png');
+    radial-gradient(ellipse at top, #80613a, #174537 47%, #09251e);
 
   background-size: cover;
   background-position: center;
