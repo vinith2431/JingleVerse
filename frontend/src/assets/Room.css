@@ -1,0 +1,672 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+/* MAIN CHRISTMAS ROOM BACKGROUND */
+
+.room-page {
+  min-height: 100vh;
+  position: relative;
+  padding: 35px 20px;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+
+  background:
+    radial-gradient(circle at 15% 15%, rgba(40, 107, 82, 0.55), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(36, 93, 72, 0.45), transparent 40%),
+    linear-gradient(135deg, #102f26, #071b15);
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #fff9ec;
+}
+
+/* FLOATING SNOW */
+
+.room-snow {
+  position: fixed;
+  z-index: 1;
+  color: #fff;
+  pointer-events: none;
+  animation: snowFloat 7s ease-in-out infinite;
+  text-shadow: 0 0 12px white;
+}
+
+.room-snow-one {
+  top: 15%;
+  left: 8%;
+  font-size: 25px;
+}
+
+.room-snow-two {
+  top: 35%;
+  right: 9%;
+  font-size: 22px;
+  animation-delay: 2s;
+}
+
+.room-snow-three {
+  bottom: 15%;
+  left: 18%;
+  font-size: 20px;
+  animation-delay: 4s;
+}
+
+@keyframes snowFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translateY(25px) rotate(25deg);
+    opacity: 1;
+  }
+}
+
+/* BACK BUTTON */
+
+.room-back {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 30px;
+  background: rgba(20, 30, 25, 0.65);
+  color: #fff9ec;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition: 0.3s;
+}
+
+.room-back:hover {
+  background: #e9b952;
+  color: #263326;
+  transform: translateX(-4px);
+}
+
+/* MAIN CONTAINER */
+
+.room-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 25px auto;
+}
+
+/* HEADER */
+
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 55px;
+}
+
+.room-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f4d17d;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.room-dot {
+  color: #e9b952;
+}
+
+.room-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 30px;
+  background: rgba(15, 30, 22, 0.7);
+  color: #f7e9c7;
+  font-size: 13px;
+  backdrop-filter: blur(12px);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #79d99b;
+  box-shadow: 0 0 12px #79d99b;
+  animation: statusPulse 1.5s infinite;
+}
+
+@keyframes statusPulse {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+/* WELCOME SECTION */
+
+.room-welcome {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.room-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5d58d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.room-welcome h1 {
+  margin: 15px 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(35px, 5vw, 58px);
+  color: #fff8e9;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.55);
+}
+
+.room-welcome p {
+  color: #f6e8d1;
+  font-size: 15px;
+  text-shadow: 0 2px 8px #000;
+}
+
+/* INVITATION CODE CARD */
+
+.room-code-card {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 27px 32px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(244, 211, 143, 0.55);
+  border-radius: 20px;
+  background: rgba(25, 30, 23, 0.78);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+.room-code-decoration {
+  position: absolute;
+  right: 25%;
+  top: 5px;
+  color: rgba(233,185,82,0.2);
+  font-size: 70px;
+}
+
+.room-label {
+  color: #f2ce7e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.room-code-card h2 {
+  margin: 9px 0;
+  color: #fff3d4;
+  font-size: 32px;
+  letter-spacing: 5px;
+}
+
+.room-code-card p {
+  margin: 0;
+  color: #e4dac7;
+  font-size: 13px;
+}
+
+.copy-code-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 21px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f3d38a, #dca943);
+  color: #332817;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.copy-code-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(233,185,82,0.3);
+}
+
+/* CONTENT GRID */
+
+.room-content-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 22px;
+}
+
+.participants-card,
+.party-settings-card {
+  padding: 25px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  background: rgba(22, 30, 24, 0.8);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+}
+
+.room-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.room-section-heading h3,
+.party-settings-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #fff2d5;
+  font-size: 18px;
+}
+
+.room-section-heading h3 svg,
+.party-settings-card h3 svg {
+  color: #e9b952;
+}
+
+.guest-count {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(233,185,82,0.2);
+  color: #f5d58d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* HOST */
+
+.participant-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border-radius: 13px;
+  background: rgba(255,255,255,0.08);
+}
+
+.participant-avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f2d49a;
+  font-size: 25px;
+}
+
+.participant-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.participant-details strong {
+  color: #fff5df;
+  font-size: 14px;
+}
+
+.participant-details small {
+  color: #d8cbb5;
+  font-size: 12px;
+}
+
+.host-crown {
+  color: #f4ce6f;
+}
+
+/* WAITING GUESTS */
+
+.waiting-guests {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.waiting-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 5px;
+  border: 1px dashed rgba(255,255,255,0.3);
+  border-radius: 12px;
+  color: #e0d5c4;
+  font-size: 11px;
+}
+
+.waiting-avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  color: #f2d28a;
+}
+
+.participant-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: #e9c982;
+  font-size: 12px;
+}
+
+/* PARTY SETTINGS */
+
+.party-settings-card h3 {
+  margin-bottom: 22px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: rgba(233,185,82,0.16);
+  color: #f3d18a;
+  font-size: 21px;
+}
+
+.setting-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setting-item small {
+  color: #c9bba7;
+  font-size: 11px;
+}
+
+.setting-item strong {
+  color: #fff1d6;
+  font-size: 13px;
+}
+
+/* CHRISTMAS CELEBRATION PANEL */
+
+.room-celebration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 35px;
+  margin-top: 25px;
+  padding: 27px;
+  border: 1px solid rgba(233,185,82,0.4);
+  border-radius: 20px;
+  background: rgba(24, 29, 22, 0.78);
+  backdrop-filter: blur(14px);
+  text-align: center;
+}
+
+.celebration-tree {
+  position: relative;
+  width: 100px;
+  height: 125px;
+  flex-shrink: 0;
+}
+
+.tree-star {
+  position: absolute;
+  top: -10px;
+  left: 41px;
+  z-index: 2;
+  color: #ffdc73;
+  font-size: 25px;
+  animation: treeTwinkle 2s infinite;
+}
+
+.tree-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 48px solid transparent;
+  border-right: 48px solid transparent;
+  border-bottom: 48px solid #176044;
+}
+
+.tree-layer-one {
+  top: 10px;
+}
+
+.tree-layer-two {
+  top: 37px;
+  border-left-width: 55px;
+  border-right-width: 55px;
+  border-bottom-width: 55px;
+  border-bottom-color: #0f5239;
+}
+
+.tree-layer-three {
+  top: 66px;
+  border-left-width: 65px;
+  border-right-width: 65px;
+  border-bottom-width: 65px;
+  border-bottom-color: #0a432e;
+}
+
+.tree-trunk {
+  position: absolute;
+  bottom: -3px;
+  left: 42px;
+  width: 16px;
+  height: 25px;
+  background: #8b552c;
+}
+
+@keyframes treeTwinkle {
+  50% {
+    transform: scale(1.25) rotate(15deg);
+    text-shadow: 0 0 15px #ffdc73;
+  }
+}
+
+.celebration-message span {
+  color: #eac777;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.celebration-message h2 {
+  margin: 9px 0;
+  color: #fff1d6;
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+}
+
+.celebration-message p {
+  margin: 0;
+  color: #e0d3bd;
+  font-size: 13px;
+}
+
+.celebration-gifts {
+  font-size: 35px;
+  animation: giftsFloat 3s ease-in-out infinite;
+}
+
+@keyframes giftsFloat {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* BOTTOM SECTION */
+
+.room-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.waiting-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff0d0;
+  font-size: 14px;
+}
+
+.waiting-message svg {
+  color: #f3ce79;
+}
+
+.start-party-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 30px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f7d98f, #d9a33f);
+  color: #332514;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  transition: 0.3s;
+}
+
+.start-party-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(233,185,82,0.35);
+}
+
+/* FOOTER */
+
+.room-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: 35px;
+  color: #f0d9ad;
+  font-size: 12px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 760px) {
+  .room-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .room-header {
+    margin-bottom: 35px;
+  }
+
+  .room-celebration {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .room-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .start-party-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .room-page {
+    padding: 20px 13px;
+    background-attachment: scroll;
+  }
+
+  .room-brand {
+    font-size: 21px;
+  }
+
+  .room-status {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+
+  .room-code-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+  }
+
+  .copy-code-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .waiting-guests {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .room-welcome h1 {
+    font-size: 36px;
+  }
+
+  .celebration-message h2 {
+    font-size: 21px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .room-page *,
+  .room-page *::before,
+  .room-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
