@@ -1,4 +1,4 @@
-# JingleVerse — Neha  Frontend Checklist
+# JingleVerse — Neha's  Frontend Checklist
 
 **Member 1:** Frontend Developer  
 **Role:** Frontend UI, React application, navigation, API client preparation and user experience  
