@@ -9,6 +9,8 @@ import {
   Sparkles,
   KeyRound,
 } from 'lucide-react'
+
+import { joinRoom, getMockRoom } from '../api/mockClient'
 import '../assets/JoinRoom.css'
 
 function JoinRoom() {
@@ -16,12 +18,42 @@ function JoinRoom() {
 
   const [guestName, setGuestName] = useState('')
   const [roomCode, setRoomCode] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleJoin = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleJoin = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault()
+    setError('')
 
-    // Navigate to the Party Lobby
-    navigate('/room')
+    if (!guestName.trim() || !roomCode.trim()) {
+      setError('Please enter your name and invitation code.')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      const result = await joinRoom({
+        guestName: guestName.trim(),
+        inviteCode: roomCode.trim().toUpperCase(),
+      })
+
+      const room = await getMockRoom(result.inviteCode)
+
+      navigate('/room', {
+        state: { room },
+      })
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to join the party. Please try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -57,6 +89,7 @@ function JoinRoom() {
               placeholder="Enter your name"
               value={guestName}
               onChange={(event) => setGuestName(event.target.value)}
+              maxLength={40}
               required
             />
           </div>
@@ -71,6 +104,7 @@ function JoinRoom() {
               placeholder="Enter your invitation code"
               value={roomCode}
               onChange={(event) => setRoomCode(event.target.value)}
+              maxLength={20}
               required
             />
           </div>
@@ -82,8 +116,19 @@ function JoinRoom() {
             </span>
           </div>
 
-          <button className="join-submit" type="submit">
-            Join Party <ArrowRight size={18} />
+          {error && (
+            <p role="alert" style={{ color: '#c0392b' }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            className="join-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? 'Joining Party...' : 'Join Party'}
+            {!loading && <ArrowRight size={18} />}
           </button>
         </form>
 

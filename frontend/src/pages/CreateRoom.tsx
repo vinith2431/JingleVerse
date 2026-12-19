@@ -8,23 +8,58 @@ import {
   Users,
   Sparkles,
 } from 'lucide-react'
+
+import { createRoom, getMockRoom } from '../api/mockClient'
+import type { PartyVibe } from '../api/types'
 import '../CreateRoom.css'
 
 function CreateRoom() {
   const navigate = useNavigate()
-  const [hostName, setHostName] = useState('')
-  const [vibe, setVibe] = useState('cozy')
 
-  const handleCreate = (event: React.FormEvent<HTMLFormElement>) => {
+  const [hostName, setHostName] = useState('')
+  const [vibe, setVibe] = useState<PartyVibe>('cozy')
+  const [loading, setLoading] = useState(false)
+
+  const handleCreate = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault()
 
-    // Navigate to the Party Lobby
-    navigate('/room')
+    if (!hostName.trim()) {
+      alert('Please enter your name.')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      const result = await createRoom({
+        hostName: hostName.trim(),
+        vibe,
+      })
+
+      const room = await getMockRoom(result.inviteCode)
+
+      navigate('/room', {
+        state: { room },
+      })
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : 'Unable to create your party.',
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <main className="create-room-page">
-      <button className="create-back" onClick={() => navigate('/')}>
+      <button
+        className="create-back"
+        onClick={() => navigate('/')}
+      >
         <ArrowLeft size={18} />
         Back to Home
       </button>
@@ -53,6 +88,7 @@ function CreateRoom() {
             placeholder="Enter your name"
             value={hostName}
             onChange={(event) => setHostName(event.target.value)}
+            maxLength={40}
             required
           />
 
@@ -109,8 +145,13 @@ function CreateRoom() {
             </span>
           </div>
 
-          <button className="create-submit" type="submit">
-            Create Party <ArrowRight size={18} />
+          <button
+            className="create-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? 'Creating Party...' : 'Create Party'}
+            {!loading && <ArrowRight size={18} />}
           </button>
         </form>
       </section>

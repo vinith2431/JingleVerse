@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import Login from './pages/Login'
+import Register from './pages/Register'
 import CreateRoom from './pages/CreateRoom'
 import JoinRoom from './pages/JoinRoom'
 import Room from './pages/Room'
@@ -18,11 +19,22 @@ import Activities from './pages/Activities'
 import Warmup from './pages/Warmup'
 import Trivia from './pages/Trivia'
 import SharedTree from './pages/SharedTree'
+import Planning from './pages/Planning'
 
 import './App.css'
 
 function HomePage() {
   const navigate = useNavigate()
+
+  const handleCardKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    path: string,
+  ) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      navigate(path)
+    }
+  }
 
   return (
     <main className="home-page">
@@ -36,7 +48,17 @@ function HomePage() {
 
         <div className="nav-links">
           <a href="#features">Features</a>
+
+          <button onClick={() => navigate('/activities')}>
+            Activities
+          </button>
+
+          <button onClick={() => navigate('/planning')}>
+            Planning
+          </button>
+
           <a href="#about">About</a>
+
           <button
             className="nav-login"
             onClick={() => navigate('/login')}
@@ -151,7 +173,15 @@ function HomePage() {
         </div>
 
         <div className="feature-grid">
-          <article className="feature-card">
+          <article
+            className="feature-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/create-room')}
+            onKeyDown={(event) =>
+              handleCardKeyDown(event, '/create-room')
+            }
+          >
             <div className="feature-icon pink">
               <Users />
             </div>
@@ -161,7 +191,15 @@ function HomePage() {
             </p>
           </article>
 
-          <article className="feature-card">
+          <article
+            className="feature-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/create-room')}
+            onKeyDown={(event) =>
+              handleCardKeyDown(event, '/create-room')
+            }
+          >
             <div className="feature-icon gold">
               <Sparkles />
             </div>
@@ -171,7 +209,15 @@ function HomePage() {
             </p>
           </article>
 
-          <article className="feature-card">
+          <article
+            className="feature-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/activities')}
+            onKeyDown={(event) =>
+              handleCardKeyDown(event, '/activities')
+            }
+          >
             <div className="feature-icon green">
               <Music2 />
             </div>
@@ -181,7 +227,15 @@ function HomePage() {
             </p>
           </article>
 
-          <article className="feature-card">
+          <article
+            className="feature-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/shared-tree')}
+            onKeyDown={(event) =>
+              handleCardKeyDown(event, '/shared-tree')
+            }
+          >
             <div className="feature-icon blue">
               <TreePine />
             </div>
@@ -228,6 +282,7 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
       <Route path="/create-room" element={<CreateRoom />} />
       <Route path="/join-room" element={<JoinRoom />} />
       <Route path="/room" element={<Room />} />
@@ -235,6 +290,7 @@ function App() {
       <Route path="/warmup" element={<Warmup />} />
       <Route path="/trivia" element={<Trivia />} />
       <Route path="/shared-tree" element={<SharedTree />} />
+      <Route path="/planning" element={<Planning />} />
     </Routes>
   )
 }

@@ -47,15 +47,26 @@
 
 .nav-links a:hover { color: #f0cd79; }
 
+.nav-links button {
+  border: none;
+  color: #d2dfd5;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nav-links button:hover { color: #f0cd79; }
+
 .nav-login {
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #648078;
+  border: 1px solid #648078 !important;
   border-radius: 30px;
   padding: 11px 20px;
-  color: white;
-  background: transparent;
+  color: white !important;
+  background: transparent !important;
   cursor: pointer;
 }
 
@@ -334,12 +345,18 @@
   border: 1px solid #eee8d9;
   border-radius: 18px;
   background: #fffdf8;
-  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .feature-card:hover {
   transform: translateY(-7px);
   box-shadow: 0 15px 35px #173c3214;
+}
+
+.feature-card:focus-visible {
+  outline: 3px solid #bd8d3c;
+  outline-offset: 4px;
 }
 
 .feature-icon {
@@ -482,9 +499,7 @@
   animation: snowFloat 5s ease-in-out infinite;
 }
 
-.feature-card {
-  cursor: default;
-}
+/* Keyboard focus for buttons */
 
 .primary-button:focus-visible,
 .secondary-button:focus-visible,
@@ -492,6 +507,8 @@
   outline: 3px solid #f5d88e;
   outline-offset: 4px;
 }
+
+/* Reduced motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   *,
