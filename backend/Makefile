@@ -2,7 +2,7 @@
 
 .PHONY: build-ApiFunction
 
-PLATFORM_FILES := app.py \
+PLATFORM_FILES := festival.py hub.py app.py \
     auth.py \
     domain_port.py \
     invites.py \

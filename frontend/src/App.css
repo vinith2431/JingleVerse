@@ -47,15 +47,26 @@
 
 .nav-links a:hover { color: #f0cd79; }
 
+.nav-links button {
+  border: none;
+  color: #d2dfd5;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nav-links button:hover { color: #f0cd79; }
+
 .nav-login {
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #648078;
+  border: 1px solid #648078 !important;
   border-radius: 30px;
   padding: 11px 20px;
-  color: white;
-  background: transparent;
+  color: white !important;
+  background: transparent !important;
   cursor: pointer;
 }
 
@@ -334,12 +345,18 @@
   border: 1px solid #eee8d9;
   border-radius: 18px;
   background: #fffdf8;
-  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .feature-card:hover {
   transform: translateY(-7px);
   box-shadow: 0 15px 35px #173c3214;
+}
+
+.feature-card:focus-visible {
+  outline: 3px solid #bd8d3c;
+  outline-offset: 4px;
 }
 
 .feature-icon {
@@ -482,9 +499,7 @@
   animation: snowFloat 5s ease-in-out infinite;
 }
 
-.feature-card {
-  cursor: default;
-}
+/* Keyboard focus for buttons */
 
 .primary-button:focus-visible,
 .secondary-button:focus-visible,
@@ -492,6 +507,8 @@
   outline: 3px solid #f5d88e;
   outline-offset: 4px;
 }
+
+/* Reduced motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -502,4 +519,28 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.guide {
+  margin: auto;
+  width: min(92vw, 520px);
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #f0cd7980;
+  border-radius: 24px;
+  background: #103e36;
+  color: #fff9ed;
+}
+.guide::backdrop { background: #021c19cc; }
+.guide > button { display: block; margin-left: auto; padding: 10px; color: #f0cd79; }
+.guide p { line-height: 1.6; margin: 16px 0; }
+.home-page .hero-buttons { flex-wrap: wrap; }
+.home-page :focus-visible, .jv :focus-visible { outline: 3px solid #ffd27d; outline-offset: 3px; }
+@media (max-width: 850px) {
+  .home-page .navbar { height: auto; padding: 16px; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .home-page .nav-links { flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+  .home-page .nav-links a { display: inline-flex; }
+  .home-page .nav-links > * { align-items: center; min-height: 44px; }
+  .home-page .hero-section { grid-template-columns: minmax(0, 1fr); }
+  .home-page .hero-note { flex-wrap: wrap; }
+  .jv header { flex-wrap: wrap; gap: 12px; }
 }

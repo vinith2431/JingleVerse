@@ -37,6 +37,9 @@ SUPPORTED_ROUTES = {
 
 
 PUBLIC_ERRORS = {
+    "HUB_LOCKED": "The host has locked this room.",
+    "NAME_TAKEN": "Choose another display name.",
+    "CHANNEL_CLOSED": "The host paused this activity.",
     "INVALID_INPUT": "The request contains invalid data.",
     "UNAUTHENTICATED": "Authentication is required.",
     "FORBIDDEN": "You cannot perform this action.",
@@ -212,6 +215,15 @@ def validated_body(event, schema):
 
 def dispatch(route, actor_id, event, service):
     """Send an authorized request to the appropriate service."""
+
+    params = event.get("pathParameters") or {}
+    code = params.get("roomId") if isinstance(params, dict) else None
+    data = parse_body(event) if route == "POST /rooms" else {}
+    if (route == "POST /rooms" and data.get("mode") == "hub") or (
+        route != "POST /rooms" and isinstance(code, str) and code.startswith("H-")
+    ):
+        from hub import dispatch as hub_dispatch
+        return hub_dispatch(route, actor_id, event, service, code, data)
 
     if route == "POST /rooms":
 

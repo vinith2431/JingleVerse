@@ -1,4 +1,8 @@
-# JingleVerse
+# JingleVerse Festival
+
+Start with [CHANNELS.md](CHANNELS.md) for deployment, testing and independent room activities. The notes below cover the older sequential version.
+
+## Legacy mode
 
 Host a private Christmas party for two to six people. Guests vote on the mood, answer a warmup and short quiz, then decorate a shared tree. A server-side game engine controls deadlines and scoring. On AWS staging, Lambda calls Groq (GPT-OSS 20B) to choose activities from a curated catalog based on group preferences. A deterministic planner handles offline play and provider failures.
 

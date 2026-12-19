@@ -18,7 +18,7 @@ ORNAMENTS_MS = 60_000
 
 CORRECT_POINTS = 100
 ALLOWED_VIBES = ("cozy", "playful", "competitive")
-ALLOWED_DURATIONS = ("short", "standard")
+ALLOWED_DURATIONS = ("short", "standard", "long")
 ALLOWED_COLORS = ("gold", "red", "green", "blue", "silver")
 
 

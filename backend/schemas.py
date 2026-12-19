@@ -62,7 +62,7 @@ class SetVibeData(StrictModel):
 
 
 class StartData(StrictModel):
-    duration: Literal["short", "standard"]
+    duration: Literal["short", "standard", "long"]
 
 
 class RespondData(StrictModel):

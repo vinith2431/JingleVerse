@@ -11,7 +11,7 @@ from domain_port import DomainError
 
 
 TONE_TIE_ORDER = ("cozy", "playful", "competitive")
-ALLOWED_DURATIONS = ("short", "standard")
+ALLOWED_DURATIONS = ("short", "standard", "long")
 ALLOWED_PLAN_KEYS = frozenset(
     {
         "warmupId",
@@ -65,7 +65,7 @@ def deterministic_plan(
     """Select a valid deterministic plan from majority vibe and duration."""
     _validate_duration(duration)
     tone = _pick_majority_tone(aggregate)
-    question_count = 1 if duration == "short" else 2
+    question_count = {"short":1,"standard":2,"long":4}[duration]
     warmup_id, pack_id, ornament_id = TONE_DEFAULTS[tone]
 
     # Verify all selected IDs and pack capacity against the loaded catalog.
@@ -107,6 +107,8 @@ def validate_plan(
     if type(question_count) is not int:
         raise DomainError("UNAVAILABLE", "Planner questionCount must be an integer", 503)
 
+    if duration == "long" and question_count != 4:
+        raise DomainError("UNAVAILABLE", "Long duration requires 4 questions", 503)
     if duration == "short" and question_count != 1:
         raise DomainError("UNAVAILABLE", "Short duration requires 1 question", 503)
     if duration == "standard" and question_count not in (1, 2):

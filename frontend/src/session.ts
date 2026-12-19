@@ -78,10 +78,10 @@ export type Room = {
   }[]
 }
 export class Expired extends Error {}
-export async function api(
+export async function api<T = Room>(
   path: string,
   body?: object,
-): Promise<{ room: Room; inviteToken?: string }> {
+): Promise<{ room: T; inviteToken?: string }> {
   const token = await identity()
   if (!token) throw new Expired()
   const headers = new Headers()
