@@ -1,25 +1,54 @@
-import './party.css'
+import {
+  Scenery,
+  Cabin,
+  Social,
+  Teams,
+  Tools,
+  Recap,
+  Trivia,
+  type Extras,
+} from './Festival'
+import {
+  Camera,
+  CircleHelp,
+  Users,
+  CandyCane,
+  Gift,
+  BookHeart,
+} from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { TreePine, Users, Clock, Copy } from 'lucide-react'
-import { auth, api, demo, identity, Expired, type Room } from './session'
+import {
+  TreePine,
+  Copy,
+  Hash,
+  Crown,
+  Brain,
+  Grid3X3,
+  BarChart3,
+  Trophy,
+  Settings2,
+  Lock,
+  Snowflake,
+  LogOut,
+  ArrowRight,
+  Send,
+  Sparkles,
+} from 'lucide-react'
+import { auth, api, demo, identity, Expired } from './session'
 import './party.css'
+import './hub.css'
+import './festival.css'
+import { useRef } from 'react'
 
 const message = (e: unknown) =>
   e instanceof Error ? e.message : 'Please try again.'
-const validId = /^[0-9a-f-]{36}$/i
-function parseInvite(value: string) {
-  const params = new URLSearchParams(value.split('#').pop())
-  const id = params.get('r') || '',
-    token = params.get('t') || ''
-  if (!validId.test(id) || !/^[-_a-z0-9]{16,128}$/i.test(token))
-    throw Error('Paste a complete invitation link.')
-  return { id, token }
-}
+
 function Login({ done }: { done: () => void }) {
   const [mode, setMode] = useState('Sign in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [repeat, setRepeat] = useState('')
   const [code, setCode] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,6 +67,7 @@ function Login({ done }: { done: () => void }) {
         return
       }
       if (mode === 'Register') {
+        if (repeat !== password) throw Error('Passwords do not match.')
         await auth.signUp({
           username,
           password,
@@ -69,6 +99,15 @@ function Login({ done }: { done: () => void }) {
   return (
     <form onSubmit={submit}>
       <h1>{demo ? 'Local player' : mode}</h1>
+      {!demo && (
+        <p>
+          {mode === 'Sign in'
+            ? 'Sign in to host a party or join your friends.'
+            : mode === 'Register'
+              ? 'Use an email where you can receive your confirmation code.'
+              : 'Enter the code from your email, then sign in.'}
+        </p>
+      )}
       {demo ? (
         <label>
           Demo identity
@@ -136,6 +175,18 @@ function Login({ done }: { done: () => void }) {
           )}
         </>
       )}
+      {!demo && mode === 'Register' && (
+        <label>
+          Confirm password
+          <input
+            type="password"
+            required
+            autoComplete="new-password"
+            value={repeat}
+            onChange={(e) => setRepeat(e.target.value)}
+          />
+        </label>
+      )}
       {notice && <p role="alert">{notice}</p>}
       <button className="gold" disabled={busy}>
         {busy ? 'Please wait…' : demo ? 'Continue' : mode}
@@ -150,6 +201,7 @@ function Login({ done }: { done: () => void }) {
                 type="button"
                 disabled={busy}
                 onClick={() => {
+                  setRepeat('')
                   setMode(x)
                   setNotice('')
                 }}
@@ -163,436 +215,824 @@ function Login({ done }: { done: () => void }) {
   )
 }
 
+const pages = {
+  lounge: ['Lounge', Hash],
+  trivia: ['Trivia', Brain],
+  spin: ['Spin the Bottle', CandyCane],
+  santa: ['Santa’s List', Gift],
+  fib: ['Two Truths & a Fib', CircleHelp],
+  caption: ['Caption the Cabin', Camera],
+  likely: ['Most Likely To', Users],
+  recap: ['Recap & awards', BookHeart],
+  board: ['Tic-tac-toe', Grid3X3],
+  poll: ['Party poll', BarChart3],
+  tree: ['Shared tree', TreePine],
+  scores: ['Leaderboard', Trophy],
+  manage: ['Host controls', Settings2],
+} as const
+type Page = keyof typeof pages
+const games: Page[] = [
+  'trivia',
+  'spin',
+  'santa',
+  'fib',
+  'caption',
+  'likely',
+  'board',
+  'poll',
+  'tree',
+]
+const colors = ['#ffc96c', '#ff766e', '#88dbb3', '#88bffc', '#eee8ff']
+export type Hub = Extras & {
+  roomId: string
+  version: number
+  name: string
+  hostId: string
+  selfId: string
+  locked: boolean
+  closed: Partial<Record<Page, boolean>>
+  announcement: string
+  members: {
+    id: string
+    name: string
+    shareName: boolean
+    avatar: string
+    online: boolean
+    quick: number | null
+    played: number
+    best: number
+    location: Page
+    score: number
+    vibe: string
+  }[]
+  messages: { name: string; at: number; text: string; id: string }[]
+  quiz: null | { prompt: string; options: string[] }
+  total: number
+  number: number
+  result: null | {
+    points: number
+    expired: boolean
+    speed: number
+    correct: boolean
+    answer: string
+    why: string
+  }
+  tree: Record<
+    string,
+    {
+      name: string
+      color: number
+      text: string
+      share: boolean
+      hearts: number
+      liked: boolean
+    }
+  >
+  board: { cells: string[]; players: string[]; turn: number; outcome: string }
+  plan: null | {
+    greeting?: string
+    source: string
+    prompt: string
+    tone: string
+  }
+  votes: number[]
+  myVote: number | null
+}
+const roomPath = (code: string) => '/room/' + code
+const codePattern = /^[A-HJ-NP-Z2-9]{8}$/
 export default function Party() {
-  const nav = useNavigate()
-  const loc = useLocation()
-  const id = loc.pathname.split('/')[2] || ''
-  const [ready, setReady] = useState<boolean>()
-  const [error, setError] = useState('')
+  const loc = useLocation(),
+    nav = useNavigate()
+  const [, route, code = '', channel = 'lounge'] = loc.pathname.split('/')
+  const [ready, setReady] = useState<boolean>(),
+    [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     identity()
       .then((v) => setReady(!!v))
       .catch(() => setReady(false))
   }, [])
-  async function logout() {
+  function expire() {
     setReady(false)
+    setError('Sign in again to continue.')
+  }
+  async function logout() {
     try {
       if (!demo) await auth.signOut()
+    } catch (e) {
+      setError(message(e))
+      return
+    }
+    sessionStorage.removeItem('demoUser')
+    sessionStorage.removeItem('lastRoom')
+    setReady(false)
+    nav('/', { replace: true })
+  }
+  const join = route === 'join-room'
+  async function enter(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const d = new FormData(e.currentTarget),
+      displayName = String(d.get('displayName')).trim()
+    const input = String(d.get('code')).toUpperCase().replace(/[\s-]/g, '')
+    if (join && !codePattern.test(input)) {
+      setError('Enter the eight characters from the room code.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      const { room } = await api<Hub>(
+        join ? '/rooms/H-' + input + '/join' : '/rooms',
+        join
+          ? { displayName }
+          : { displayName, name: String(d.get('name')).trim(), mode: 'hub' },
+      )
+      sessionStorage.setItem('lastRoom', room.roomId.slice(2))
+      nav(roomPath(room.roomId.slice(2)) + '/lounge', { replace: true })
+    } catch (e) {
+      if (e instanceof Expired) expire()
+      else setError(message(e))
     } finally {
-      sessionStorage.removeItem('demoUser')
-      Object.keys(sessionStorage)
-        .filter((k) => k.startsWith('invite:'))
-        .forEach((k) => sessionStorage.removeItem(k))
-      nav('/', { replace: true })
+      setBusy(false)
     }
   }
+  const last = sessionStorage.getItem('lastRoom')
+  if (ready && route === 'room' && codePattern.test(code))
+    return (
+      <Workspace
+        key={code}
+        code={code}
+        page={Object.hasOwn(pages, channel) ? (channel as Page) : 'lounge'}
+        expire={expire}
+        logout={logout}
+      />
+    )
   return (
     <main className="jv">
       <header>
         <Link to="/">
-          <TreePine /> JingleVerse
+          <TreePine />
+          JingleVerse
         </Link>
         {ready && <button onClick={logout}>Sign out</button>}
       </header>
       <section>
-        <small>
-          {demo ? 'Local demo · offline planner' : 'Private Christmas party'}
-        </small>
+        <div className="crest">
+          <Snowflake /> {demo ? 'Local demo' : 'Private rooms'}
+        </div>
         {error && <p role="alert">{error}</p>}
         {ready === undefined ? (
           'Connecting…'
         ) : !ready ? (
           <Login
             done={() => {
-              setReady(true)
               setError('')
+              setReady(true)
             }}
           />
         ) : (
-          <Game
-            key={loc.key}
-            id={validId.test(id) ? id : ''}
-            expired={() => {
-              void auth.signOut().catch(() => {})
-              setReady(false)
-              setError('Session expired. Please sign in again.')
-            }}
-          />
+          <form onSubmit={enter} key={route}>
+            <h1>{join ? 'Join a room' : 'Create a room'}</h1>
+            <p>
+              {join
+                ? 'Get the room code from your host.'
+                : 'One code for everyone. Friends can come and go while you play.'}
+            </p>
+            <label>
+              Your name
+              <input name="displayName" maxLength={24} required />
+            </label>
+            {join ? (
+              <label>
+                Room code
+                <input
+                  name="code"
+                  defaultValue={loc.hash.slice(1)}
+                  placeholder="ABCD 2345"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  maxLength={12}
+                  required
+                />
+              </label>
+            ) : (
+              <label>
+                Room name
+                <input
+                  name="name"
+                  maxLength={48}
+                  placeholder="The North Pole"
+                  required
+                />
+              </label>
+            )}
+            <button className="gold" disabled={busy}>
+              {busy ? 'Connecting…' : join ? 'Join room' : 'Create room'}
+              <ArrowRight size={17} />
+            </button>
+            <Link
+              onClick={() => setError('')}
+              to={join ? '/create-room' : '/join-room'}
+            >
+              {join ? 'Create a room' : 'Join with a code'}
+            </Link>
+            {last && (
+              <p>
+                <Link to={roomPath(last) + '/lounge'}>Return to {last}</Link>
+              </p>
+            )}
+          </form>
         )}
       </section>
     </main>
   )
 }
 
-function Game({ id, expired }: { id: string; expired: () => void }) {
-  const nav = useNavigate()
-  const loc = useLocation()
-  const join = loc.pathname === '/join-room'
-  const [room, setRoom] = useState<Room>()
-  const [error, setError] = useState('')
-  const [network, setNetwork] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [duration, setDuration] = useState('short')
-  const [color, setColor] = useState('gold')
-  const [now, setNow] = useState(Date.now())
-  const [offset, setOffset] = useState(0)
-  const [copied, setCopied] = useState(false)
-  function update(r: Room) {
-    setRoom((prev) =>
-      prev &&
-      (prev.version > r.version ||
-        (prev.version === r.version && prev.serverNowMs > r.serverNowMs))
-        ? prev
-        : r,
-    )
-    setOffset(r.serverNowMs - Date.now())
-  }
+function Workspace({
+  code,
+  page,
+  expire,
+  logout,
+}: {
+  code: string
+  page: Page
+  expire: () => void
+  logout: () => void
+}) {
+  const nav = useNavigate(),
+    base = '/rooms/H-' + code,
+    path = roomPath(code) + '/'
+  const [r, set] = useState<Hub>(),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [offline, setOffline] = useState(''),
+    [copied, copy] = useState(false)
+  const last = useRef<HTMLDivElement>(null)
+  const host = !!r && r.hostId === r.selfId
+  const current = page === 'manage' && !host ? 'lounge' : page
+  const me = r?.members.find((x) => x.id === r.selfId)
+  const [seen, markRead] = useState(
+    Number(sessionStorage.getItem('chat-' + code) || 0),
+  )
   useEffect(() => {
-    if (!id) return
-    let live = true,
-      timer: number
-    async function poll() {
-      try {
-        const res = await api('/rooms/' + id)
-        if (live) {
-          update(res.room)
-          setNetwork('')
-        }
-      } catch (e) {
-        if (!live) return
-        if (e instanceof Expired) {
-          expired()
-          return
-        }
-        setNetwork(message(e) + ' Retrying…')
-      }
-      if (live) timer = window.setTimeout(poll, 2000)
+    if (current === 'lounge' && r) {
+      markRead(r.messages.length ? r.messages.at(-1)!.at : 0)
+      sessionStorage.setItem('chat-' + code, String(r.messages.at(-1)?.at || 0))
     }
-    poll()
-    const tick = setInterval(() => setNow(Date.now()), 500)
+  }, [r?.messages.at(-1)?.at, current])
+  useEffect(() => {
+    let live = true
+    const beat = () => {
+      if (!document.hidden)
+        api<Hub>(base + '/actions', { type: 'heartbeat' })
+          .then((x) => {
+            if (live) update(x.room)
+          })
+          .catch(() => {})
+    }
+    beat()
+    const interval = setInterval(beat, 22000)
+    document.addEventListener('visibilitychange', beat)
     return () => {
       live = false
-      clearTimeout(timer)
-      clearInterval(tick)
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', beat)
     }
-  }, [id])
-  async function send(work: () => Promise<void>) {
-    if (busy) return
+  }, [base])
+  function update(next: Hub) {
+    set((old) => (!old || old.version < next.version ? next : old))
+  }
+  function fail(e: unknown) {
+    if (e instanceof Expired) {
+      expire()
+      return
+    }
+    if (message(e) === 'Room not found.') {
+      sessionStorage.removeItem('lastRoom')
+      set(undefined)
+    }
+    setOffline(message(e))
+  }
+  useEffect(() => {
+    let active = true,
+      timer = 0
+    async function read() {
+      try {
+        const response = await api<Hub>(base)
+        if (active) {
+          update(response.room)
+          setOffline('')
+        }
+      } catch (e) {
+        if (active) fail(e)
+      }
+      if (active)
+        timer = window.setTimeout(
+          read,
+          document.hidden ? 10000 : 3000 + Math.random() * 800,
+        )
+    }
+    void read()
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [base])
+  useEffect(() => {
+    if (!me || me.location === current) return
+    let active = true
+    const timer = setTimeout(() => {
+      api<Hub>(base + '/actions', { type: 'move', location: current })
+        .then((x) => {
+          if (active) update(x.room)
+        })
+        .catch((e) => {
+          if (active) fail(e)
+        })
+    }, 100)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [current, me?.location, base])
+  useEffect(() => {
+    if (last.current) last.current.scrollTop = last.current.scrollHeight
+  }, [current, r?.messages.at(-1)?.text, r?.messages.length])
+  async function act(type: string, details: object = {}) {
+    if (busy) return false
     setBusy(true)
     setError('')
     try {
-      await work()
+      const res = await api<Hub>(base + '/actions', { type, ...details })
+      if (type === 'leave') {
+        sessionStorage.removeItem('lastRoom')
+        nav('/', { replace: true })
+      } else update(res.room)
+      return true
     } catch (e) {
-      if (e instanceof Expired) expired()
+      if (e instanceof Expired) expire()
       else setError(message(e))
+      return false
     } finally {
       setBusy(false)
     }
   }
-  function action(type: string, data: object = {}) {
-    if (!room) return
-    return send(async () => {
-      const result = await api('/rooms/' + id + '/actions', {
-        type,
-        data,
-        phaseId: room.phaseId,
-        actionId: crypto.randomUUID(),
-      })
-      update(result.room)
-    })
-  }
-  const feedback = (
-    <>
-      {(error || network) && <p role="alert">{error || network}</p>}
-      {busy && <p role="status">Updating your party…</p>}
-    </>
-  )
-  if (!id)
+  if (!r || !me)
     return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const form = new FormData(e.currentTarget)
-          send(async () => {
-            const displayName = String(form.get('displayName')).trim()
-            const invite = join
-              ? parseInvite(String(form.get('invite')).trim())
-              : null
-            const res = invite
-              ? await api('/rooms/' + invite.id + '/join', {
-                  displayName,
-                  inviteToken: invite.token,
-                })
-              : await api('/rooms', {
-                  name: String(form.get('name')).trim(),
-                  displayName,
-                })
-            if (res.inviteToken)
-              sessionStorage.setItem(
-                'invite:' + res.room.roomId,
-                res.inviteToken,
-              )
-            nav('/room/' + res.room.roomId, { replace: true })
-          })
-        }}
-      >
-        <h1>{join ? 'Join a party' : 'Create a party'}</h1>
-        <label>
-          Your name
-          <input name="displayName" maxLength={24} required />
-        </label>
-        {join ? (
-          <label>
-            Invitation link
-            <input
-              name="invite"
-              required
-              defaultValue={loc.hash ? location.href : ''}
-              autoComplete="off"
-            />
-          </label>
-        ) : (
-          <label>
-            Party name
-            <input
-              name="name"
-              required
-              maxLength={48}
-              placeholder="Christmas at home"
-            />
-          </label>
-        )}
-        {feedback}
-        <button disabled={busy} className="gold">
-          {join ? 'Join room' : 'Create room'}
-        </button>
-        <Link to={join ? '/create-room' : '/join-room'}>
-          {join ? 'Host a party' : 'Have an invitation? Join a party'}
-        </Link>
-      </form>
+      <main className="jv">
+        <section>
+          <p role="status">{offline || 'Opening your room…'}</p>
+          <Link to="/join-room">Join another room</Link>
+        </section>
+      </main>
     )
-  if (!room)
-    return (
-      <>
-        {feedback}
-        <p>Opening room…</p>
-        <Link to="/join-room">Use another invitation</Link>
-      </>
-    )
-  const r = room,
-    host = r.selfId === r.hostId
-  const token = sessionStorage.getItem('invite:' + id)
-  const link = location.origin + '/join-room#r=' + id + '&t=' + token
-  const seconds =
-    r.phaseEndsAtMs === null
-      ? null
-      : Math.max(0, Math.ceil((r.phaseEndsAtMs - now - offset) / 1000))
-  const complete = r.phase === 'COMPLETE'
+  const [title, Icon] = pages[current]
+  const b = r.board,
+    seat = b.cells.filter(Boolean).length % 2,
+    mark = 'XO'[seat]
+  const name = (id: string) => r.members.find((m) => m.id === id)?.name
+  const canPlay =
+    !b.outcome &&
+    (b.players[seat] === r.selfId ||
+      (!b.players[seat] && !b.players.includes(r.selfId)))
+  const entries = Object.entries(r.tree)
+  const choices = ['Hot cocoa', 'Spiced apple cider', 'Peppermint tea']
+  const votes = r.votes.reduce((a, b) => a + b, 0)
   return (
-    <>
-      <h1>{r.name}</h1>
-      <div className="meta">
-        <Users size={17} />
-        {r.members.length}/6 · {host ? 'Host' : 'Guest'} ·{' '}
-        {r.phase.replaceAll('_', ' ')}
-        {seconds !== null && (
-          <>
-            <Clock size={16} />
-            {seconds}s
-          </>
+    <main className="hub">
+      <Scenery />
+      <aside className="rail">
+        <Link className="logo" to="/">
+          <TreePine /> JingleVerse
+        </Link>
+        <div className="room-name">
+          <small>Private room</small>
+          <h2>{r.name}</h2>
+          <button
+            className="code"
+            aria-label="Copy code"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code)
+                copy(true)
+                setTimeout(() => copy(false), 1800)
+              } catch {
+                setError('Select and copy the room code manually.')
+              }
+            }}
+          >
+            <strong>{code}</strong>
+            {copied ? 'Copied' : <Copy size={15} />}
+          </button>
+        </div>
+        <Tools r={r} act={act} busy={busy} />
+        <nav aria-label="Room channels">
+          {(Object.keys(pages) as Page[])
+            .filter((k) => host || k !== 'manage')
+            .map((k) => {
+              const [label, Glyph] = pages[k]
+              return (
+                <Link
+                  to={path + k}
+                  key={k}
+                  onClick={() => setError('')}
+                  aria-current={k === current ? 'page' : undefined}
+                >
+                  <Glyph size={18} />
+                  {label}
+                  {k === 'lounge' &&
+                    current !== 'lounge' &&
+                    r.messages.some((m) => m.at > seen) && (
+                      <b className="fresh">New</b>
+                    )}
+                  {r.closed[k] ? (
+                    <Lock size={14} />
+                  ) : (
+                    <span>
+                      {r.members.filter((m) => m.online && m.location === k)
+                        .length || ''}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+        </nav>
+        <div className="account">
+          <b>
+            {me.name} · {host ? 'Host' : 'Guest'}
+          </b>
+          <div>
+            {!host && (
+              <button disabled={busy} onClick={() => act('leave')}>
+                Leave room
+              </button>
+            )}
+            <button onClick={logout}>
+              <LogOut size={14} /> Sign out
+            </button>
+          </div>
+        </div>
+      </aside>
+      <section className="channel" key={current}>
+        <div className="lights" aria-hidden />
+        <span className="sleigh" aria-hidden>
+          🛷
+        </span>
+        <header>
+          <Icon />
+          <h1>{title}</h1>
+          <small>{offline ? 'Reconnecting' : '● Synced'}</small>
+        </header>
+        {(error || offline) && <p role="alert">{error || offline}</p>}
+        {r.announcement && (
+          <div className="notice">
+            <Crown size={16} /> {r.announcement}
+          </div>
         )}
-      </div>
-      {feedback}
-      {r.phase === 'LOBBY' && (
-        <>
-          {host && token && (
-            <button
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(link)
-                  setCopied(true)
-                } catch {
-                  window.prompt('Copy this private invitation', link)
-                }
-              }}
-            >
-              <Copy size={16} /> {copied ? 'Invite copied' : 'Copy invite link'}
-            </button>
-          )}
-          <ul>
-            {r.members.map((m) => (
-              <li key={m.id}>
-                {m.displayName}
-                {m.id === r.selfId ? ' (you)' : ''}
-                <b>{m.vibe || 'Choosing…'}</b>
-              </li>
-            ))}
-          </ul>
-          <h2>Choose your vibe</h2>
-          <div className="choices">
-            {['cozy', 'playful', 'competitive'].map((vibe) => (
-              <button
-                key={vibe}
-                disabled={busy}
-                aria-pressed={r.myVibe === vibe}
-                onClick={() => action('set_vibe', { vibe })}
-              >
-                {vibe}
-              </button>
-            ))}
-          </div>
-          {host ? (
-            <>
-              <label>
-                Party length
-                <select
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                >
-                  <option value="short">Short</option>
-                  <option value="standard">Standard</option>
-                </select>
-              </label>
-              <button
-                className="gold"
-                disabled={busy || !r.canStart}
-                onClick={() => action('start', { duration })}
-              >
-                {r.canStart ? 'Start party' : 'Waiting for a guest'}
-              </button>
-            </>
-          ) : (
-            <p>Waiting for the host to start.</p>
-          )}
-        </>
-      )}
-      {r.phase === 'PLANNING' && <h2>Choosing your activities…</h2>}
-      {r.plan && (
-        <p>
-          {r.plan.tone} ·{' '}
-          {r.plan.source === 'fallback'
-            ? 'Catalog plan'
-            : r.plan.source + ' plan'}
-        </p>
-      )}
-      {r.current && (
-        <>
-          <small>
-            {r.current.number
-              ? r.plan?.quizTitle +
-                ' · ' +
-                r.current.number +
-                '/' +
-                r.current.total
-              : r.plan?.warmupTitle}
-          </small>
-          <h2>{r.current.prompt}</h2>
-          {r.current.options.map((opt, optionIndex) => (
-            <button
-              className="answer"
-              key={optionIndex}
-              disabled={busy || !r.canRespond}
-              aria-pressed={r.myAnswer === optionIndex}
-              onClick={() => action('respond', { optionIndex })}
-            >
-              {opt}
-              {r.myAnswer === optionIndex ? ' · You' : ''}
-              {r.reveal?.correctIndex === optionIndex ? ' · Correct ✓' : ''}
-              {r.reveal ? ' · ' + r.reveal.counts[optionIndex] + ' votes' : ''}
-            </button>
-          ))}
-          <p>
-            {r.answeredCount}/{r.eligibleCount} answered
-          </p>
-          {r.reveal?.explanation && <p>{r.reveal.explanation}</p>}
-        </>
-      )}
-      {(complete || r.phase === 'ORNAMENTS') && (
-        <>
-          <h2>{complete ? 'Our Christmas tree' : r.plan?.ornamentPrompt}</h2>
-          <div className="fir" aria-hidden="true">
-            <TreePine size={200} fill="#196548" strokeWidth={1} />
-            {r.ornaments.map((o, i) => (
-              <i
-                key={o.memberId}
-                style={{
-                  background: o.color,
-                  left: [94, 69, 118, 52, 94, 136][i],
-                  top: [52, 91, 91, 133, 133, 133][i],
-                }}
-              />
-            ))}
-          </div>
-          <ul>
-            {r.ornaments.map((o) => (
-              <li key={o.memberId}>
-                <b>
-                  {o.displayName} · {o.color}
-                </b>
-                {o.sharedText}
-              </li>
-            ))}
-          </ul>
-          {r.canAddOrnament && (
+        {r.closed[current] ? (
+          <p>The host paused this activity. You can use the other channels.</p>
+        ) : current === 'lounge' ? (
+          <>
+            <div className="welcome">
+              <small>Welcome to {r.name}</small>
+              <h2>Make yourself at home.</h2>
+              <p>Pick a channel anytime. What’s your vibe?</p>
+              <div className="row">
+                {['cozy', 'playful', 'competitive'].map((v) => (
+                  <button
+                    key={v}
+                    disabled={busy}
+                    aria-pressed={me.vibe === v}
+                    onClick={() => act('vibe', { vibe: v })}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Cabin r={r} busy={busy} act={act} />
+            <div className="history" ref={last} role="log">
+              {!r.messages.length && (
+                <p>Start the conversation with your friends.</p>
+              )}
+              {r.messages.map((m, i) => (
+                <div key={i}>
+                  <b>{m.name}</b>{' '}
+                  <small>
+                    {new Date(m.at * 1000).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </small>
+                  <p>{m.text}</p>
+                </div>
+              ))}
+            </div>
             <form
-              onSubmit={(e) => {
+              className="composer"
+              onSubmit={async (e) => {
                 e.preventDefault()
-                const text = String(
-                  new FormData(e.currentTarget).get('wish'),
-                ).trim()
-                action(
-                  'add_ornament',
-                  text
-                    ? { color, shareText: true, text }
-                    : { color, shareText: false },
-                )
+                const f = e.currentTarget
+                const text = String(new FormData(f).get('text')).trim()
+                if (text && (await act('chat', { text }))) f.reset()
               }}
             >
-              <label>
-                Ornament color
-                <select
-                  value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                >
-                  {['gold', 'red', 'green', 'blue', 'silver'].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Wish to share with everyone (optional)
-                <input name="wish" maxLength={100} />
-              </label>
-              <button disabled={busy} className="gold">
-                Hang ornament
+              <input
+                name="text"
+                aria-label="Message"
+                maxLength={300}
+                required
+                placeholder="Message the lounge…"
+                disabled={busy}
+              />
+              <button className="hot" aria-label="Send" disabled={busy}>
+                <Send size={17} />
               </button>
             </form>
-          )}
-        </>
-      )}
-      {r.canAdvance && (
-        <button
-          className="gold"
-          disabled={busy}
-          onClick={() => action('advance')}
-        >
-          Continue party
-        </button>
-      )}
-      {r.phase !== 'LOBBY' && r.phase !== 'PLANNING' && (
-        <>
-          <h2>{complete ? 'Final scores' : 'Scores'}</h2>
-          <ul>
-            {r.scores.map((s) => (
-              <li key={s.memberId}>
-                {s.displayName}
-                <b>{s.points} pts</b>
-              </li>
+          </>
+        ) : current === 'trivia' ? (
+          <Trivia r={r} busy={busy} act={act} />
+        ) : current === 'recap' ? (
+          <Recap r={r} busy={busy} act={act} />
+        ) : r.social[current] ? (
+          <Social r={r} busy={busy} act={act} game={current} />
+        ) : current === 'board' ? (
+          <>
+            <h2>
+              {b.outcome
+                ? b.outcome === 'draw'
+                  ? 'A draw!'
+                  : name(b.players['XO'.indexOf(b.outcome)]) + ' wins!'
+                : canPlay
+                  ? 'Your turn · ' + mark
+                  : 'Waiting for ' +
+                    (name(b.players[seat]) || 'a second player')}
+            </h2>
+            <p>
+              X · {name(b.players[0]) || 'Open seat'}　 O ·{' '}
+              {name(b.players[1]) || 'Open seat'}
+            </p>
+            <div className="board">
+              {b.cells.map((x, index) => (
+                <button
+                  key={index}
+                  aria-label={'Square ' + (index + 1) + (x ? ' ' + x : '')}
+                  disabled={busy || !!x || !canPlay}
+                  onClick={() => act('board', { turn: b.turn, index })}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+            {b.outcome && b.players.includes(r.selfId) && (
+              <button
+                className="hot"
+                disabled={busy}
+                onClick={() => act('board', { turn: b.turn, restart: true })}
+              >
+                Play again
+              </button>
+            )}
+            <p>
+              Two players share the board. Everyone else can watch. Your host
+              can reset a stalled match.
+            </p>
+          </>
+        ) : current === 'poll' ? (
+          <>
+            <h2>What’s in your winter mug?</h2>
+            {choices.map((choice, index) => (
+              <button
+                key={choice}
+                className="option"
+                aria-pressed={r.myVote === index}
+                disabled={busy}
+                onClick={() => act('poll', { index })}
+              >
+                {choice}
+                <b>
+                  {r.votes[index]} {r.votes[index] === 1 ? 'vote' : 'votes'}
+                </b>
+              </button>
             ))}
-          </ul>
-          {complete && <Link to="/create-room">Host another party →</Link>}
-        </>
-      )}
-    </>
+            <p>
+              {votes} {votes === 1 ? 'vote' : 'votes'} · Switch your vote
+              anytime.
+            </p>
+          </>
+        ) : current === 'tree' ? (
+          <>
+            <div className="pine">
+              <TreePine size={228} fill="#1e6654" />
+              {entries.map(([id, o], i) => (
+                <i
+                  key={id}
+                  style={{
+                    background: colors[o.color],
+                    left: 106 + ((i % 6) - 2.5) * (10 + 4 * Math.floor(i / 6)),
+                    top: 68 + Math.floor(i / 6) * 31 + (i % 2) * 6,
+                  }}
+                />
+              ))}
+            </div>
+            <form
+              className="composer"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const f = new FormData(e.currentTarget)
+                void act('tree', {
+                  share: f.has('share'),
+                  text: f.get('text'),
+                  index: Number(f.get('index')),
+                })
+              }}
+            >
+              <select
+                name="index"
+                aria-label="Ornament color"
+                defaultValue={r.tree[r.selfId]?.color}
+              >
+                {['Gold', 'Red', 'Green', 'Blue', 'Silver'].map((c, i) => (
+                  <option key={c} value={i}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                name="text"
+                aria-label="Wish"
+                defaultValue={r.tree[r.selfId]?.text}
+                required
+                maxLength={90}
+                placeholder="Leave a wish"
+              />
+              <small>Everyone in this room can read your wish.</small>
+              <label className="consent">
+                <input
+                  name="share"
+                  type="checkbox"
+                  defaultChecked={r.tree[r.selfId]?.share}
+                />{' '}
+                Allow this wish in the gallery and on postcards
+              </label>
+              <button disabled={busy} className="hot">
+                Hang wish
+              </button>
+            </form>
+            {entries.map(([id, o]) => (
+              <p key={id}>
+                <b style={{ color: colors[o.color] }}>{o.name}</b> · {o.text}{' '}
+                <button
+                  aria-label={'Like ' + o.name}
+                  disabled={busy || id === r.selfId}
+                  aria-pressed={o.liked}
+                  onClick={() => act('like', { id })}
+                >
+                  ♥ {o.hearts}
+                </button>
+              </p>
+            ))}
+          </>
+        ) : current === 'scores' ? (
+          <>
+            <h2>Party standings</h2>
+            <Teams r={r} />
+            {[...r.members]
+              .sort((a, b) => b.score - a.score)
+              .map((m, i) => (
+                <div className="line" key={m.id}>
+                  <b>
+                    {i + 1}. {m.name}
+                  </b>
+                  <span>{m.score} pts</span>
+                </div>
+              ))}
+          </>
+        ) : (
+          host && (
+            <>
+              <form
+                className="composer"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void act('announce', {
+                    text: new FormData(e.currentTarget).get('text'),
+                  })
+                }}
+              >
+                <input
+                  name="text"
+                  aria-label="Announcement"
+                  defaultValue={r.announcement}
+                  placeholder="Announce to all channels"
+                  maxLength={180}
+                />
+                <button disabled={busy} className="hot">
+                  Publish
+                </button>
+              </form>
+              <div className="row">
+                <button
+                  disabled={busy}
+                  onClick={() => act('lock', { locked: !r.locked })}
+                >
+                  {r.locked ? 'Unlock room' : 'Lock room'}
+                </button>
+                <button disabled={busy} onClick={() => act('suggest')}>
+                  Suggest icebreaker
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    confirm('Reset the current board?') && act('reset')
+                  }
+                >
+                  Reset board
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    confirm('Clear all lounge messages?') && act('clear')
+                  }
+                >
+                  Clear chat
+                </button>
+              </div>
+              <button
+                disabled={
+                  busy ||
+                  (!r.teams && (r.members.length < 4 || r.members.length > 6))
+                }
+                onClick={() => act('teams')}
+              >
+                {r.teams ? 'End teams' : 'Split into teams · 4–6 members'}
+              </button>
+              <Teams r={r} />
+              <p>
+                Team totals use individual scores. Membership changes end team
+                mode.
+              </p>
+              <h2>Channels</h2>
+              {games.map((k) => (
+                <div className="line" key={k}>
+                  {pages[k][0]}
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      act('toggle', { game: k, closed: !r.closed[k] })
+                    }
+                  >
+                    {r.closed[k] ? 'Resume' : 'Pause'} {pages[k][0]}
+                  </button>
+                </div>
+              ))}
+              <h2>Members</h2>
+              {r.members
+                .filter((m) => m.id !== r.selfId)
+                .map((m) => (
+                  <div className="line" key={m.id}>
+                    {m.name}
+                    <div className="row">
+                      {['transfer', 'kick'].map((type) => (
+                        <button
+                          key={type}
+                          disabled={busy}
+                          onClick={() =>
+                            confirm(
+                              type === 'kick'
+                                ? 'Block ' + m.name + ' for this room?'
+                                : 'Make ' + m.name + ' the host?',
+                            ) && act(type, { id: m.id })
+                          }
+                        >
+                          {type === 'kick' ? 'Remove' : 'Make host'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </>
+          )
+        )}
+      </section>
+      <aside className="members">
+        <small>Members · {r.members.length}/24</small>
+        {r.members.map((m, i) => (
+          <div className="member" key={m.id}>
+            <span style={{ background: colors[i % 5] }}>{m.avatar}</span>
+            <div>
+              <b>
+                {m.name} {m.id === r.hostId && <Crown size={14} />}
+              </b>
+              <small>
+                {m.online ? pages[m.location][0] : 'Away'}{' '}
+                {m.vibe && ' · ' + m.vibe}
+              </small>
+            </div>
+          </div>
+        ))}
+        <p>Active in the last 50 seconds</p>
+      </aside>
+    </main>
   )
 }

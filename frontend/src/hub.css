@@ -1,0 +1,391 @@
+.hub {
+  --mint: #9ee6cb;
+  --sun: #ffda88;
+  --line: #ffffff18;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr) 218px;
+  background: #102d2b;
+  color: #fffaf0;
+  font:
+    15px/1.5 'DM Sans',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.hub :is(h1, h2, p) {
+  margin: 0;
+}
+.hub h2 {
+  font:
+    bold clamp(24px, 3vw, 34px)/1.2 'Playfair Display',
+    Georgia,
+    serif;
+}
+.hub h1 {
+  font-size: 22px;
+}
+.hub p {
+  color: #c0d8d2;
+}
+.hub small {
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hub a {
+  text-decoration: none;
+  color: var(--sun);
+}
+.hub :focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.hub button,
+.hub input,
+.hub select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #1d433e;
+  color: #fffaf0;
+  font: inherit;
+  min-width: 0;
+  padding: 11px 14px;
+  max-width: 100%;
+}
+.hub input::placeholder {
+  color: #b2ccc5;
+}
+.hub button {
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.hub button:hover:enabled,
+.hub nav a:hover {
+  background: #315b51;
+  color: white;
+}
+.hub button:disabled {
+  cursor: default;
+  opacity: 0.68;
+}
+.hub .hot,
+.hub button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #182f2b;
+}
+.hub .rail,
+.hub .members {
+  background: #0b2423;
+  padding: 24px 16px;
+  min-width: 0;
+}
+.hub .rail {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  border-right: 1px solid var(--line);
+}
+.hub .logo {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+}
+.hub .logo svg,
+.hub .member svg {
+  color: var(--sun);
+}
+.hub .room-name {
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.hub .room-name h2 {
+  font-size: 24px;
+  margin: 6px 0 14px;
+}
+.hub .code {
+  width: 100%;
+  background: #142f2b;
+  color: var(--sun);
+  justify-content: space-between;
+}
+.hub .code strong {
+  letter-spacing: 2px;
+  user-select: all;
+}
+.hub nav {
+  display: grid;
+  gap: 4px;
+}
+.hub nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #c6dcd6;
+  padding: 12px;
+  border-radius: 11px;
+  font-weight: 600;
+}
+.hub nav a span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.hub nav a[aria-current] {
+  color: var(--mint);
+  background: #214842;
+}
+.hub .account {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+.hub .account button {
+  padding: 6px;
+  background: transparent;
+  font-size: 13px;
+  border: 0;
+  color: #bfdbd1;
+}
+.hub .channel {
+  padding: 24px clamp(20px, 4vw, 68px) 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.hub .channel header,
+.hub .row,
+.hub .line,
+.hub .member,
+.hub .composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hub .channel header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.hub header svg {
+  color: var(--mint);
+}
+.hub header small {
+  margin-left: auto;
+}
+.hub .welcome {
+  background:
+    radial-gradient(ellipse at top right, #47734d, transparent 62%),
+    linear-gradient(120deg, #1c5248, #133d37);
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  display: grid;
+  gap: 14px;
+}
+.hub .welcome button {
+  text-transform: capitalize;
+}
+.hub .members {
+  background: #0e2927;
+  border-left: 1px solid var(--line);
+}
+.hub .members > small,
+.hub .room-name small,
+.hub .welcome small {
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.hub .member {
+  margin: 20px 0;
+  flex-wrap: nowrap;
+}
+.hub .member span {
+  flex: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #183735;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+.hub .member small {
+  display: block;
+  color: #abc9c1;
+}
+.hub .members p {
+  font-size: 12px;
+  color: #9fbdb5;
+}
+.hub .line,
+.hub .option {
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hub .option {
+  padding: 17px 20px;
+  text-align: left;
+}
+.hub .option b {
+  color: var(--mint);
+}
+.hub .option[aria-pressed='true'] b {
+  color: #183735;
+}
+.hub .history {
+  flex: 1;
+  min-height: 140px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.hub .history div {
+  margin: 10px 0 18px;
+}
+.hub .history small {
+  margin-left: 6px;
+  color: #a0c0b7;
+}
+.hub .composer input {
+  flex: 1 1 140px;
+}
+.hub .notice,
+.hub [role='alert'] {
+  border-radius: 12px;
+  background: #ffcf7814;
+  color: #ffdc9a;
+  padding: 14px;
+}
+.hub [role='alert'] {
+  color: #ffc0ae;
+}
+.hub progress {
+  width: 100%;
+  accent-color: var(--sun);
+}
+.hub .board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(100%, 370px);
+  margin: 6px auto;
+}
+.hub .board button {
+  aspect-ratio: 1;
+  font-size: clamp(24px, 6vw, 50px);
+  color: var(--sun);
+  opacity: 1;
+}
+.hub .pine {
+  position: relative;
+  width: 228px;
+  margin: auto;
+  color: var(--mint);
+  background: radial-gradient(#ffde8028, transparent 70%);
+}
+.hub .pine i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ffc86a;
+}
+@media (max-width: 1020px) {
+  .hub {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .hub .members {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+  }
+  .hub .member {
+    margin: 0;
+  }
+}
+@media (max-width: 740px) {
+  .hub {
+    display: block;
+  }
+  .hub .rail {
+    padding: 14px;
+    gap: 12px;
+  }
+  .hub .room-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .hub .room-name small,
+  .hub .account b {
+    display: none;
+  }
+  .hub .room-name h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+  .hub .code {
+    width: auto;
+    font-size: 13px;
+    padding: 8px;
+  }
+  .hub nav {
+    display: flex;
+    overflow-x: auto;
+    padding: 4px;
+  }
+  .hub nav a {
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 10px;
+  }
+  .hub .account {
+    order: -1;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+  }
+  .hub .logo {
+    font-size: 16px;
+  }
+  .hub .channel {
+    padding: 16px;
+    gap: 16px;
+  }
+  .hub input,
+  .hub select {
+    font-size: 16px;
+  }
+  .hub h1 {
+    font-size: 18px;
+  }
+  .hub header small {
+    font-size: 10px;
+  }
+  .hub .account button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .hub .row {
+    gap: 5px;
+  }
+  .hub .row button {
+    font-size: 13px;
+    padding: 10px;
+  }
+}

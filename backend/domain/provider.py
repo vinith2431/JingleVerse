@@ -10,7 +10,7 @@ SYSTEM_PROMPT = (
     "You are Santa's party planner for JingleVerse. "
     "Select a valid warmupId, quizPackId, questionCount, ornamentPromptId, and tone "
     "using ONLY IDs from the provided catalog. "
-    "If duration is 'short', questionCount MUST be 1. "
+    "If duration is 'long', questionCount MUST be 4. If duration is 'short', questionCount MUST be 1. "
     "If duration is 'standard', questionCount MUST be 1 or 2. "
     "Respond with a single JSON object and no extra text."
 )

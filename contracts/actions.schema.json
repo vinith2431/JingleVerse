@@ -52,7 +52,7 @@
             "properties": {
               "duration": {
                 "type": "string",
-                "enum": ["short", "standard"]
+                "enum": ["short", "standard", "long"]
               }
             }
           }

@@ -1,0 +1,528 @@
+.hub .stack {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.hub .stack input {
+  width: 100%;
+  display: block;
+  margin-top: 4px;
+}
+.hub .rail {
+  gap: 12px;
+}
+.hub .room-name {
+  padding: 10px 0;
+}
+.hub .room-name h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.hub nav a {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.hub .channel {
+  position: relative;
+  overflow: hidden;
+  gap: 16px;
+}
+.hub .festTools,
+.hub .emojis {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 2px;
+}
+.hub .festTools button {
+  flex: 1;
+  padding: 8px;
+}
+.hub .emojis button {
+  border: 0;
+  background: transparent;
+  font-size: 19px;
+  padding: 4px;
+}
+.hub .emojis button:hover {
+  transform: translateY(-2px);
+}
+.hub .fresh {
+  font-size: 10px;
+  border-radius: 16px;
+  padding: 1px 6px;
+  background: #ffda88;
+  color: #183735;
+}
+.hub .invite {
+  background: #11312c;
+  color: #fff5e8;
+  border: 1px solid #fff4;
+  border-radius: 22px;
+  width: min(92vw, 390px);
+  padding: 28px;
+  text-align: center;
+}
+.hub .invite::backdrop {
+  background: #041713cc;
+}
+.hub .invite > * {
+  display: block;
+  margin: 12px auto;
+}
+.hub .invite input {
+  width: 100%;
+}
+.hub .invite button:first-child {
+  margin-left: auto;
+  margin-right: 0;
+}
+.hub .chip {
+  padding: 7px 16px;
+  background: #86c7aa20;
+  border-radius: 50px;
+}
+.hub .hearth {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 19px;
+  position: relative;
+  min-height: 184px;
+  background:
+    radial-gradient(ellipse at center 65%, #f1a14888, transparent 55%),
+    repeating-linear-gradient(#58352a 0 18px, #452921 19px 22px);
+  border: 1px solid #ffc48055;
+}
+.hearth:before,
+.hearth:after {
+  content: '';
+  position: absolute;
+  width: 13%;
+  height: 71px;
+  border: 7px solid #39261d;
+  top: 20px;
+  left: 7%;
+  background:
+    linear-gradient(transparent 46%, #513625 46% 54%, transparent 54%),
+    linear-gradient(90deg, transparent 46%, #513625 46% 54%, transparent 54%),
+    url('./cabin.svg') center/cover;
+}
+.hearth:after {
+  left: auto;
+  right: 7%;
+}
+.fire {
+  margin: 32px 0 0;
+  width: 130px;
+  height: 90px;
+  display: grid;
+  place-items: center;
+  border: 14px solid #a5573a;
+  border-bottom: 5px solid #533425;
+  background: radial-gradient(ellipse at bottom, #ff9a2e, #3d1c1c 75%);
+  box-shadow:
+    0 -8px #603328,
+    0 -12px #d09558,
+    0 0 58px #ffbd55aa;
+  position: relative;
+}
+.fire:before {
+  content: '🌲   🧦  🕯️  🧦   🌲';
+  white-space: nowrap;
+  position: absolute;
+  top: -43px;
+  font-size: 19px;
+}
+.fire span {
+  font-size: 45px;
+  animation: flicker 0.8s ease-in-out infinite alternate;
+}
+.avatars {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 10px 10px;
+  background: linear-gradient(transparent, #301b14);
+  z-index: 1;
+  color: white;
+}
+.avatars div {
+  font-size: 12px;
+  text-align: center;
+  max-width: 80px;
+}
+.avatars span {
+  display: block;
+  position: relative;
+  font-size: 31px;
+}
+.avatars i {
+  position: absolute;
+  font-size: 16px;
+  bottom: -3px;
+  right: -8px;
+}
+.hub .santa {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ec98720a;
+}
+.santa > span {
+  font-size: 40px;
+}
+.hub .santa button {
+  padding: 3px 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.hub .welcome {
+  padding: 18px;
+  gap: 8px;
+}
+.hub .welcome h2 {
+  font-size: 26px;
+}
+.hub .history {
+  max-height: 310px;
+}
+.hub summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.hub .lights {
+  height: 12px;
+  margin: -10px 0 0;
+  background:
+    radial-gradient(circle at 6px 5px, #ffcc67 3px, transparent 4px),
+    radial-gradient(circle at 34px 5px, #ff8787 3px, transparent 4px),
+    radial-gradient(circle at 62px 5px, #89edcc 3px, transparent 4px);
+  background-size: 84px 12px;
+  filter: drop-shadow(0 0 4px #f6c587);
+  animation: twinklej 2s infinite alternate;
+}
+.snowfall,
+.floaters,
+.burst {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.snowfall {
+  transform: translateX(var(--drift, 0px));
+  transition: transform 0.8s;
+}
+.snowfall i,
+.burst i {
+  color: white;
+  opacity: 0.36;
+  position: absolute;
+  top: -20px;
+  animation: drift linear infinite;
+}
+.floaters span {
+  position: absolute;
+  bottom: 0;
+  font-size: 36px;
+  animation: rise 3.5s both;
+}
+.burst i {
+  width: 9px;
+  height: 16px;
+  opacity: 0.9;
+  animation: drift 1.7s ease-in both;
+}
+.sleigh {
+  pointer-events: none;
+  position: absolute;
+  font-size: 24px;
+  top: 2px;
+  left: -48px;
+  animation: cross 0.95s linear both;
+  z-index: 3;
+}
+.hub .pine i {
+  animation:
+    drop 0.7s ease-out both,
+    sway 2s 0.7s ease infinite alternate;
+  transform-origin: 50% -12px;
+}
+.hub .ring {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  color: var(--mint);
+}
+.ring b {
+  background: #102d2b;
+  color: #fff;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.hub .urgent {
+  color: #ff605f;
+}
+.hub .spinCircle {
+  margin: 14px auto;
+  display: grid;
+  place-content: center;
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  text-align: center;
+  border: 2px dashed #f2b257;
+  background: radial-gradient(#d3a44326, transparent);
+  border-radius: 50%;
+}
+.spinCircle span {
+  font-size: 76px;
+  display: inline-block;
+}
+.spinning {
+  animation: spinJ 1.6s cubic-bezier(0.1, 0.63, 0.23, 1);
+}
+.hub .cabinPic {
+  background: url('./cabin.svg') center/cover;
+  aspect-ratio: 800/285;
+  border-radius: 20px;
+}
+.hub .gallery {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  padding-top: 18px;
+}
+.gallery div {
+  position: relative;
+  border: 4px solid;
+  max-width: 235px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 50%;
+  padding: 18px;
+  font-size: 13px;
+  background: radial-gradient(at 25% 20%, #ffffff26, transparent);
+}
+.gallery div:before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 14px;
+  top: -16px;
+  left: calc(50% - 12px);
+  background: var(--sun);
+  border-radius: 5px 5px 0 0;
+}
+.hub .composer .consent {
+  flex-basis: 100%;
+  font-size: 14px;
+  order: 3;
+}
+.hub .channel header {
+  padding-bottom: 12px;
+}
+@media (min-width: 741px) {
+  .hub .rail,
+  .hub .members {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow: auto;
+    align-self: start;
+    min-height: 100dvh;
+  }
+  .hub .rail nav {
+    min-height: 200px;
+    overflow: auto;
+  }
+  .hub .rail {
+    height: 100dvh;
+  }
+}
+@media (max-width: 1020px) {
+  .hub .members {
+    position: static;
+    min-height: 0;
+    align-self: auto;
+  }
+}
+@media (max-width: 740px) {
+  .hub .rail {
+    gap: 6px;
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+    padding: 10px;
+  }
+  .hub .rail :is(.logo, .room-name, nav) {
+    grid-column: 1/-1;
+  }
+  .hub .rail .room-name {
+    padding: 4px 0;
+  }
+  .hub .room-name h2 {
+    margin: 0;
+  }
+  .hub .festTools button {
+    padding: 5px;
+  }
+  .hub .channel {
+    padding: 16px 12px;
+  }
+  .hub nav a {
+    padding: 9px 8px;
+  }
+  .hub .emojis button {
+    padding: 3px;
+    font-size: 17px;
+  }
+  .hub .santa {
+    padding: 10px;
+  }
+  .hub .hearth:before,
+  .hub .hearth:after {
+    width: 10%;
+    left: 3%;
+  }
+  .hub .hearth:after {
+    right: 3%;
+    left: auto;
+  }
+  .hub .welcome h2 {
+    font-size: 22px;
+  }
+}
+[data-season='light'] .hub {
+  background: #fff8e9;
+  color: #1c3634;
+  --mint: #176452;
+  --sun: #934517;
+  --line: #264c4433;
+}
+[data-season='light'] .hub :is(.rail, .members) {
+  background: #e0ede4;
+  color: #163830;
+}
+[data-season='light'] .hub :is(p, small, .logo, nav a) {
+  color: #234d46;
+}
+[data-season='light'] .hub :is(button, select, input) {
+  background: #fffcf6;
+  color: #183830;
+}
+[data-season='light'] .hub input::placeholder {
+  color: #46625e;
+}
+[data-season='light']
+  .hub
+  :is(
+    .hot,
+    button[aria-pressed='true'],
+    nav a[aria-current],
+    button:hover:enabled,
+    nav a:hover
+  ) {
+  background: #176653;
+  color: #fff;
+}
+[data-season='light'] .hub :is(.notice, [role='alert']) {
+  background: #fce6b7;
+  color: #703610;
+}
+[data-season='light'] .hub .welcome {
+  background: #d4eee2;
+}
+[data-season='light'] .hub .option b {
+  color: inherit;
+}
+[data-season='light'] .hub .emojis button {
+  background: transparent;
+}
+[data-season='light'] .hub .invite {
+  background: #fff8e9;
+  color: #1c3634;
+}
+[data-season='light'] .hub .pine {
+  background: #17483e;
+  border-radius: 30px;
+}
+@keyframes flicker {
+  to {
+    transform: scaleY(1.16) rotate(-5deg);
+  }
+}
+@keyframes twinklej {
+  to {
+    opacity: 0.56;
+    filter: drop-shadow(0 0 7px gold);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(18px, 110vh) rotate(290deg);
+  }
+}
+@keyframes rise {
+  to {
+    opacity: 0;
+    transform: translate(35px, -73vh) rotate(18deg);
+  }
+}
+@keyframes cross {
+  to {
+    left: 105%;
+  }
+}
+@keyframes spinJ {
+  from {
+    transform: rotate(-1440deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+@keyframes drop {
+  from {
+    translate: 0 -90px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .snowfall,
+  .burst,
+  .sleigh {
+    display: none;
+  }
+  .floaters span {
+    font-size: 19px;
+  }
+}

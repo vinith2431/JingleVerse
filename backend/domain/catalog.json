@@ -1,7 +1,17 @@
 {
   "version": "1.0.0",
-  "tones": ["cozy", "playful", "competitive"],
-  "ornamentColors": ["gold", "red", "green", "blue", "silver"],
+  "tones": [
+    "cozy",
+    "playful",
+    "competitive"
+  ],
+  "ornamentColors": [
+    "gold",
+    "red",
+    "green",
+    "blue",
+    "silver"
+  ],
   "warmups": [
     {
       "id": "festive_traditions_poll",
@@ -87,6 +97,66 @@
           ],
           "correctIndex": 1,
           "explanation": "Ice molecules bond in a hexagonal lattice, giving classic snowflakes six-fold symmetry."
+        },
+        {
+          "id": "festive_extra_0",
+          "prompt": "Snowflakes usually have how many arms?",
+          "options": [
+            "Four",
+            "Five",
+            "Six",
+            "Eight"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ice crystals have sixfold symmetry."
+        },
+        {
+          "id": "festive_extra_1",
+          "prompt": "Which animal changes to a white winter coat in many Arctic regions?",
+          "options": [
+            "Polar bear",
+            "Arctic fox",
+            "Moose",
+            "Walrus"
+          ],
+          "correctIndex": 1,
+          "explanation": "Many Arctic foxes switch from brown to white for camouflage."
+        },
+        {
+          "id": "festive_extra_2",
+          "prompt": "What do you call a long spike of ice hanging from a roof?",
+          "options": [
+            "Icicle",
+            "Glacier",
+            "Hailstone",
+            "Frost"
+          ],
+          "correctIndex": 0,
+          "explanation": "Dripping water freezes in layers to form an icicle."
+        },
+        {
+          "id": "festive_extra_3",
+          "prompt": "Which sport uses stones and brooms on ice?",
+          "options": [
+            "Biathlon",
+            "Luge",
+            "Skeleton",
+            "Curling"
+          ],
+          "correctIndex": 3,
+          "explanation": "Sweepers guide a curling stone by changing the ice surface."
+        },
+        {
+          "id": "festive_extra_4",
+          "prompt": "Which stays green through winter?",
+          "options": [
+            "Maple",
+            "Birch",
+            "Pine",
+            "Oak"
+          ],
+          "correctIndex": 2,
+          "explanation": "Pines are evergreen conifers."
         }
       ]
     },
@@ -133,6 +203,66 @@
           ],
           "correctIndex": 0,
           "explanation": "Frosty the Snowman comes to life when an old silk hat is placed on his head."
+        },
+        {
+          "id": "festive_extra_5",
+          "prompt": "Decode the treat 🍪 + 🥛",
+          "options": [
+            "Apple pie",
+            "Cookies and milk",
+            "Ginger tea",
+            "Hot cocoa"
+          ],
+          "correctIndex": 1,
+          "explanation": "A classic snack left out for Santa."
+        },
+        {
+          "id": "festive_extra_6",
+          "prompt": "Decode the activity ⛸️ + 🧊",
+          "options": [
+            "Ice skating",
+            "Skiing",
+            "Sledding",
+            "Snowboarding"
+          ],
+          "correctIndex": 0,
+          "explanation": "Skates glide across ice on metal blades."
+        },
+        {
+          "id": "festive_extra_7",
+          "prompt": "Decode the song title 🔔 + 🔔 + 🛷",
+          "options": [
+            "Silent Night",
+            "White Christmas",
+            "Deck the Halls",
+            "Jingle Bells"
+          ],
+          "correctIndex": 3,
+          "explanation": "The song describes a sleigh ride."
+        },
+        {
+          "id": "festive_extra_8",
+          "prompt": "Decode the decoration 🧦 + 🔥",
+          "options": [
+            "Candles on a cake",
+            "A Christmas wreath",
+            "Stockings by the fireplace",
+            "A snow globe"
+          ],
+          "correctIndex": 2,
+          "explanation": "Stockings traditionally hang near the hearth."
+        },
+        {
+          "id": "festive_extra_9",
+          "prompt": "Decode the gift 🎁 + 📚",
+          "options": [
+            "A train set",
+            "A stack of books",
+            "A puzzle",
+            "A new scarf"
+          ],
+          "correctIndex": 1,
+          "explanation": "The books are the clue."
         }
       ]
     },
@@ -179,6 +309,66 @@
           ],
           "correctIndex": 1,
           "explanation": "The song opens with 'Dashing through the snow, in a one-horse open sleigh'."
+        },
+        {
+          "id": "festive_extra_10",
+          "prompt": "Which plant is traditionally hung above a doorway for a holiday kiss?",
+          "options": [
+            "Mistletoe",
+            "Ivy",
+            "Lavender",
+            "Rosemary"
+          ],
+          "correctIndex": 0,
+          "explanation": "The tradition is associated with mistletoe."
+        },
+        {
+          "id": "festive_extra_11",
+          "prompt": "What is a circular decoration hung on a front door called?",
+          "options": [
+            "Bauble",
+            "Tinsel",
+            "Streamer",
+            "Wreath"
+          ],
+          "correctIndex": 3,
+          "explanation": "A wreath is often made of evergreen branches."
+        },
+        {
+          "id": "festive_extra_12",
+          "prompt": "Which sweet is shaped like a shepherd’s hook?",
+          "options": [
+            "Chocolate coin",
+            "Marshmallow",
+            "Candy cane",
+            "Truffle"
+          ],
+          "correctIndex": 2,
+          "explanation": "A candy cane has a curved top."
+        },
+        {
+          "id": "festive_extra_13",
+          "prompt": "Which spice gives gingerbread its name?",
+          "options": [
+            "Cardamom",
+            "Ginger",
+            "Clove",
+            "Cinnamon"
+          ],
+          "correctIndex": 1,
+          "explanation": "Ginger is the signature spice."
+        },
+        {
+          "id": "festive_extra_14",
+          "prompt": "Which date is Christmas Eve?",
+          "options": [
+            "December 24",
+            "December 23",
+            "December 25",
+            "December 26"
+          ],
+          "correctIndex": 0,
+          "explanation": "It is the evening before Christmas Day."
         }
       ]
     },
@@ -225,6 +415,66 @@
           ],
           "correctIndex": 1,
           "explanation": "The 1823 poem names eight reindeer: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donder, and Blitzen."
+        },
+        {
+          "id": "festive_extra_15",
+          "prompt": "Who wrote A Christmas Carol?",
+          "options": [
+            "Jane Austen",
+            "Mark Twain",
+            "Oscar Wilde",
+            "Charles Dickens"
+          ],
+          "correctIndex": 3,
+          "explanation": "Dickens published the novella in 1843."
+        },
+        {
+          "id": "festive_extra_16",
+          "prompt": "What is Scrooge’s first name?",
+          "options": [
+            "Oliver",
+            "Jacob",
+            "Ebenezer",
+            "Arthur"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ebenezer Scrooge is visited by three Christmas spirits."
+        },
+        {
+          "id": "festive_extra_17",
+          "prompt": "Which country is associated with the Christmas bread panettone?",
+          "options": [
+            "Spain",
+            "Italy",
+            "Sweden",
+            "Austria"
+          ],
+          "correctIndex": 1,
+          "explanation": "Panettone is associated with Milan."
+        },
+        {
+          "id": "festive_extra_18",
+          "prompt": "Which hemisphere has summer in December?",
+          "options": [
+            "Southern",
+            "Northern",
+            "Both",
+            "Neither"
+          ],
+          "correctIndex": 0,
+          "explanation": "Earth’s tilt gives the hemispheres opposite seasons."
+        },
+        {
+          "id": "festive_extra_19",
+          "prompt": "How many gifts are given on day five alone in The Twelve Days of Christmas, including repeats?",
+          "options": [
+            "5",
+            "10",
+            "25",
+            "15"
+          ],
+          "correctIndex": 3,
+          "explanation": "Five plus four plus three plus two plus one equals fifteen."
         }
       ]
     }

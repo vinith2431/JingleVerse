@@ -52,6 +52,7 @@ Rules:
         AssertDescription: A model ID is required when Bedrock is enabled.
 
 Conditions:
+  IsStaging: !Equals [!Ref Environment, staging]
   UseGroq: !Equals [!Ref GroqEnabled, 'true']
 
   BedrockEnabled: !Equals [!Ref PlannerEnabled, 'true']
@@ -295,6 +296,7 @@ Resources:
       CorsConfiguration:
 
         AllowOrigins:
+          - !If [IsStaging, "https://main.d3hj5avomc832d.amplifyapp.com", !Ref "AWS::NoValue"]
           - !Ref FrontendOrigin
 
         AllowHeaders:
