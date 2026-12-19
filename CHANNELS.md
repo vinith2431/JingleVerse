@@ -1,8 +1,35 @@
-# JingleVerse rooms
+# JingleVerse Festival 1.1
 
-This is a standalone copy based on the supplied web integration. Use a new room for this version. The previous sequential API remains in the backend for compatibility. Old invitation URLs do not open the new rooms. Earlier staging results and deployment notes describe the previous version.
+This release extends the channel version of v1.0.0. It leaves the original sequential game API in place. Existing channel rooms initialize new fields on demand.
 
-## Local demo
+## Hosting a party
+
+- Use **Host controls** to see active members by channel, participation, rounds and tree activity. Presence is approximate. Publish pins a message across channels. The last five appear in Host notices. Publish an empty message to clear them.
+- In **Secret Santa**, have at least three members join. The host draws once. Each giver receives only their own recipient in API responses. Members can hide the name on screen. This is server-side privacy, not end-to-end encryption. A participant leaving the room cancels the draw. The host can reset signups. Assignments expire with the room, so arrange exchanges within 24 hours.
+- In **Music lounge**, the host starts, pauses or changes one of three synthesized tracks. Each guest presses Listen along to enable local audio. A browser aligns the loop to a server timestamp. Expect a few seconds for controls to propagate and some drift on backgrounded devices. The volume and mute are local, independent of game effects.
+- In **Photo booth**, participants opt into an avatar portrait. Save group PNG exports only avatars, participant count and date. Leaving the frame affects future exports. Saved pictures cannot be revoked.
+- **Ask Santa** shares up to twelve question and answer pairs with the room. Each question stands alone. When configured, Groq receives only the submitted question plus a system instruction. Avoid sensitive information. The host can clear this feed. Limit of one request per room every ten seconds.
+- Under **Recap & awards**, the host can request a short story once a minute. Groq receives four totals only. Generated text is entertainment and the live scoreboard remains authoritative. Both AI features display the source and use local text if Groq is unavailable.
+
+## Verify and deploy
+
+Use Python 3.12 with the backend and development dependencies, Node and npm. Run these commands from the project root.
+
+```bash
+PYTHONPATH=backend python -m pytest backend/tests -q
+python tools/build_site.py
+python tools/publish_channels.py --offline
+python -m pip install playwright
+python -m playwright install chromium
+python tools/check_channels.py
+```
+
+Stop any servers on ports 8000 and 5173 first. The browser test launches local services and blocks HTTPS. Use the existing staging AWS profile, Docker, SAM CLI, Python environment and npm to run `bash deploy-channels.sh`. It rebuilds site.zip from source, checks the account, requests confirmation for the SAM changeset, verifies deployed backend files and CORS, then publishes Amplify. Review changes before accepting. Deployment uses existing staging resources and may consume credits. No new AWS resources or credentials are required by these features.
+
+After deployment, use three separate signed-in accounts. Run a draw and compare recipients privately. Ask Santa a question, generate a recap and verify both say groq. Check play and pause from two devices, refresh a guest and export a group portrait. Check that old links and player scores work. Retain the previous v1.0.0 archive for rollback.
+
+## Existing Festival channels
+
 Install the Python dependencies from backend/requirements.txt and requirements-dev.txt in a virtual environment, then run npm ci in frontend. From the project root run PYTHONPATH=backend python -m local.server and in another terminal npm --prefix frontend run dev -- --mode demo. Open http://localhost:5173 in separate tabs with different demo identities. The local database disappears on restart. The production build requires Cognito.
 
 ## Testing
@@ -13,12 +40,9 @@ A code is a private invitation. Treat it like a secret. Share only the eight cha
 
 Each channel uses /room/CODE/channel. One browser tab per identity is recommended. A room has up to 24 members, one shared board and poll, a personal trivia run per member, one editable tree ornament per member and a common leaderboard. Suggestions send aggregate vibe counts and catalog data to Groq when configured, with a catalog fallback. Visible pages poll every 3–4 seconds. The existing staging gateway throttle is shared across all rooms. Large groups and many rooms have not been load-tested.
 
-## Staging
-Run bash deploy-channels.sh in this extracted copy using the existing jingleverse profile and Python environment. Requires Docker, AWS SAM, AWS CLI and boto3 with CRT. It checks the account and stack, builds the Python Lambda, previews the staging update, and publishes the included frontend build to the existing Amplify app after backend success. Review the change set. Decline unexpected changes, deletion or replacement. It keeps the existing Cognito pool, DynamoDB table and Groq parameter. Usage can consume credits. The deployment does not update GitHub.
-
-For source control, changes.patch targets the unmodified web-integration commit a7211a4 before earlier UI patches. Use git apply --check before applying it on a new branch. The packaged site.zip is built from the included frontend. Rebuild site.zip from the contents of frontend/dist after any further edits.
 
 ## Festival activities
+
 
 Players choose their own pages. Leaving a page does not withdraw a player from an ongoing round. Use the leader or host cancel control if someone leaves mid-game. Spin the Bottle allows passing. Santa’s List rewards guessing the most popular answer. Most Likely To is just for fun. Write a caption for the snowy cabin, or take turns telling two truths and one fib. For meaningful votes invite at least three players. Each activity has one shared round per room, except trivia which is individual.
 

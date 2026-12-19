@@ -1,4 +1,6 @@
-# JingleVerse Festival
+# JingleVerse Festival 1.1
+
+New in 1.1 — Secret Santa, Ask Santa, music, group portraits, story recaps and a host dashboard.
 
 Start with [CHANNELS.md](CHANNELS.md) for deployment, testing and independent room activities. The notes below cover the older sequential version.
 

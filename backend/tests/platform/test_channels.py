@@ -207,3 +207,86 @@ def test_groq_greeting(hub, monkeypatch):
     monkeypatch.setattr(groq_provider, "invoke_plan", fake)
     assert hub("a", "suggest")["plan"]["greeting"] == "Warm wishes!"
     assert hub("b")["plan"]["source"] == "groq"
+
+
+def test_exchange(hub):
+    hub("c", "join", displayName="Charlie")
+    for uid in "abc":
+        hub(uid, "gifts", op="join")
+    with pytest.raises(DomainError):
+        hub("b", "gifts", op="draw")
+    hub("a", "gifts", op="draw")
+    targets = set()
+    for uid in "abc":
+        result = hub(uid)
+        assert "matches" not in result
+        assert result["gifts"]["recipient"] != uid
+        targets.add(result["gifts"]["recipient"])
+    assert targets == set("abc")
+    assert hub("d", "join", displayName="Dan")["gifts"]["recipient"] is None
+    hub("c", "leave")
+    assert not hub("a")["gifts"]["drawn"]
+
+
+def test_club(hub):
+    for k in ("music", "clearSanta", "story", "announce"):
+        with pytest.raises(DomainError):
+            hub("b", k, op="play", track=1)
+    hub("a", "music", op="play", track=2)
+    assert hub("b")["music"]["start"] > 0
+    assert hub("a", "music", op="pause")["music"]["start"] == 0
+    hub("a", "announce", text="Hello!")
+    assert hub("b")["bulletins"][0]["text"] == "Hello!"
+    assert hub("b")["photos"] == []
+    hub("b", "booth", include=True)
+    assert hub("a")["photos"] == ["b"]
+    hub("a", "toggle", game="music", closed=True)
+    with pytest.raises(DomainError):
+        hub("a", "music", op="play", track=2)
+
+
+def test_santa_chat(hub, monkeypatch):
+    monkeypatch.delenv("GROQ_PARAMETER", raising=False)
+    assert (
+        hub("b", "fireside", question="Any games?")["fireside"][0]["source"]
+        == "fallback"
+    )
+    with pytest.raises(DomainError):
+        hub("b", "fireside", question="again")
+    assert hub("a", "clearSanta")["fireside"] == []
+    assert hub("a", "story")["story"]["source"] == "fallback"
+
+
+def test_story_data(hub, monkeypatch):
+    import club
+
+    def fake(system, payload, fallback):
+        assert set(payload) == {"guests", "rounds", "ornaments", "top"}
+        return dict(text="The snow is falling!", source="groq")
+
+    monkeypatch.setattr(club, "compose", fake)
+    hub("a", "story")
+    assert hub("b")["story"]["source"] == "groq"
+
+
+def test_santa_request_body(hub, monkeypatch):
+    from io import BytesIO
+    import club
+
+    class Opener:
+        def open(self, req, timeout):
+            assert req.full_url == "https://api.groq.com/openai/v1/chat/completions"
+            payload = json.loads(req.data)
+            assert json.loads(payload["messages"][1]["content"]) == "Any tips?"
+            assert b"Never forward this" not in req.data
+            return BytesIO(
+                b'{"choices":[{"message":{"content":"Try a winter poll!"}}]}'
+            )
+
+    monkeypatch.setenv("GROQ_PARAMETER", "mock")
+    monkeypatch.setattr(club.groq, "api_key", lambda: "test-only")
+    monkeypatch.setattr(club.urllib.request, "build_opener", lambda *_: Opener())
+    hub("a", "chat", text="Never forward this")
+    hub("b", "fireside", question="Any tips?")
+    assert hub("a")["fireside"][0]["text"] == "Try a winter poll!"
+    assert hub("a")["fireside"][0]["source"] == "groq"

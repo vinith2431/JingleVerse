@@ -2,7 +2,7 @@
 
 .PHONY: build-ApiFunction
 
-PLATFORM_FILES := festival.py hub.py app.py \
+PLATFORM_FILES := club.py festival.py hub.py app.py \
     auth.py \
     domain_port.py \
     invites.py \
@@ -19,7 +19,7 @@ build-ApiFunction:
 > test -f domain/catalog.py
 > test -f domain/catalog.json
 > mkdir -p "$(ARTIFACTS_DIR)"
-> python -m pip install --disable-pip-version-check --no-compile -r requirements.txt -t "$(ARTIFACTS_DIR)"
+> python -m pip install $(if $(wildcard wheelhouse/*.whl),--no-index --find-links=wheelhouse,--timeout 300 --retries 10) --disable-pip-version-check --no-compile -r requirements.txt -t "$(ARTIFACTS_DIR)"
 > cp $(PLATFORM_FILES) "$(ARTIFACTS_DIR)/"
 > find domain -type f \( -name '*.py' -o -name '*.json' \) ! -name 'test_*.py' ! -path '*/tests/*' ! -path '*/__pycache__/*' -exec cp --parents -t "$(ARTIFACTS_DIR)" {} +
 > echo "Production Lambda package created."

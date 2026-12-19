@@ -58,6 +58,9 @@ with zipfile.ZipFile(io.BytesIO(data)) as z:
                 b"6cgq11tbi4gahtis24i0npcc71",
                 b"Tic-tac-toe",
                 b"Host controls",
+                b"Secret Santa",
+                b"Listen along",
+                b"Generate recap",
             )
         ),
         "Unexpected frontend settings",
@@ -107,7 +110,7 @@ with urlopen(url, timeout=60) as response:
         check(
             all(
                 deployed.read(n) == Path("backend", n).read_bytes()
-                for n in ("hub.py", "app.py", "festival.py")
+                for n in ("hub.py", "app.py", "festival.py", "club.py")
             ),
             "Backend update not confirmed. Frontend unchanged.",
         )
