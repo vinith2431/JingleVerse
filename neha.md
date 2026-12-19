@@ -158,7 +158,3 @@ Open the application in the browser:
 ```text
 http://localhost:5173/
 ```
-
-**Build verification:** The frontend production build completed successfully using Vite and TypeScript.
-
-**Note:** The commands above verify the build and run the development server. They do not represent a separate automated test suite.
