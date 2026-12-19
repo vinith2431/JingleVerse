@@ -2,6 +2,7 @@
 
 import os
 import festival
+import club
 import re
 import secrets
 import time
@@ -9,7 +10,7 @@ from domain_port import DomainError
 from schemas import parse_body
 
 ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-GAMES = ("trivia", "board", "poll", "tree") + festival.SOCIAL
+GAMES = ("trivia", "board", "poll", "tree") + festival.SOCIAL + club.PAGES
 TILES = ("cozy", "playful", "competitive")
 LINES = [
     (0, 1, 2),
@@ -79,6 +80,7 @@ def view(room, actor, questions):
     }
     public.update(
         selfId=actor,
+        **club.public(room, actor),
         **festival.public(room, actor, questions),
         result=me["result"],
         myVote=room["votes"].get(actor),
@@ -113,6 +115,7 @@ def remove(room, uid):
         room["board"] = board(room["board"]["turn"] + 1)
     room["votes"].pop(uid, None)
     room["tree"].pop(uid, None)
+    club.depart(room, uid)
     festival.depart(room, uid)
     del room["people"][uid]
 
@@ -120,6 +123,8 @@ def remove(room, uid):
 def mutate(r, uid, d, questions, service, now, cache):
     kind = string(d, "type", 20)
     me = r["people"][uid]
+    if club.action(r, uid, d, now, cache, service.repository):
+        return
     if festival.action(r, uid, d, service, now, questions):
         return
     if kind in (
@@ -142,6 +147,12 @@ def mutate(r, uid, d, questions, service, now, cache):
             r["closed"][game] = d["closed"]
         elif kind == "announce":
             r["announcement"] = string(d, "text", 180, True)
+            if r["announcement"]:
+                r["bulletins"] = (
+                    r.get("bulletins", []) + [dict(at=now, text=r["announcement"])]
+                )[-5:]
+            else:
+                r["bulletins"] = []
         elif kind in ("kick", "transfer"):
             other = string(d, "id", 128)
             require(other in r["people"] and other != uid)
@@ -212,6 +223,7 @@ def mutate(r, uid, d, questions, service, now, cache):
         remove(r, uid)
     else:
         require(kind in GAMES)
+        require(kind not in club.PAGES)
         require(not r["closed"][kind], "CHANNEL_CLOSED", 409)
         if kind == "poll":
             r["votes"][uid] = index(d, 3)

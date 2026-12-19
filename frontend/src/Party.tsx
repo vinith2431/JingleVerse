@@ -215,8 +215,21 @@ function Login({ done }: { done: () => void }) {
   )
 }
 
+import {
+  Club,
+  type ClubState,
+  Stats,
+  History,
+  useMusic,
+  StoryPanel,
+} from './Club'
+import { Music, MessagesSquare, Image as Frame } from 'lucide-react'
 const pages = {
   lounge: ['Lounge', Hash],
+  fireside: ['Ask Santa', MessagesSquare],
+  gifts: ['Secret Santa', Gift],
+  music: ['Music lounge', Music],
+  booth: ['Photo booth', Frame],
   trivia: ['Trivia', Brain],
   spin: ['Spin the Bottle', CandyCane],
   santa: ['Santa’s List', Gift],
@@ -232,6 +245,10 @@ const pages = {
 } as const
 type Page = keyof typeof pages
 const games: Page[] = [
+  'gifts',
+  'music',
+  'booth',
+  'fireside',
   'trivia',
   'spin',
   'santa',
@@ -243,61 +260,62 @@ const games: Page[] = [
   'tree',
 ]
 const colors = ['#ffc96c', '#ff766e', '#88dbb3', '#88bffc', '#eee8ff']
-export type Hub = Extras & {
-  roomId: string
-  version: number
-  name: string
-  hostId: string
-  selfId: string
-  locked: boolean
-  closed: Partial<Record<Page, boolean>>
-  announcement: string
-  members: {
-    id: string
+export type Hub = ClubState &
+  Extras & {
+    roomId: string
+    version: number
     name: string
-    shareName: boolean
-    avatar: string
-    online: boolean
-    quick: number | null
-    played: number
-    best: number
-    location: Page
-    score: number
-    vibe: string
-  }[]
-  messages: { name: string; at: number; text: string; id: string }[]
-  quiz: null | { prompt: string; options: string[] }
-  total: number
-  number: number
-  result: null | {
-    points: number
-    expired: boolean
-    speed: number
-    correct: boolean
-    answer: string
-    why: string
-  }
-  tree: Record<
-    string,
-    {
+    hostId: string
+    selfId: string
+    locked: boolean
+    closed: Partial<Record<Page, boolean>>
+    announcement: string
+    members: {
+      id: string
       name: string
-      color: number
-      text: string
-      share: boolean
-      hearts: number
-      liked: boolean
+      shareName: boolean
+      avatar: string
+      online: boolean
+      quick: number | null
+      played: number
+      best: number
+      location: Page
+      score: number
+      vibe: string
+    }[]
+    messages: { name: string; at: number; text: string; id: string }[]
+    quiz: null | { prompt: string; options: string[] }
+    total: number
+    number: number
+    result: null | {
+      points: number
+      expired: boolean
+      speed: number
+      correct: boolean
+      answer: string
+      why: string
     }
-  >
-  board: { cells: string[]; players: string[]; turn: number; outcome: string }
-  plan: null | {
-    greeting?: string
-    source: string
-    prompt: string
-    tone: string
+    tree: Record<
+      string,
+      {
+        name: string
+        color: number
+        text: string
+        share: boolean
+        hearts: number
+        liked: boolean
+      }
+    >
+    board: { cells: string[]; players: string[]; turn: number; outcome: string }
+    plan: null | {
+      greeting?: string
+      source: string
+      prompt: string
+      tone: string
+    }
+    votes: number[]
+    myVote: number | null
   }
-  votes: number[]
-  myVote: number | null
-}
 const roomPath = (code: string) => '/room/' + code
 const codePattern = /^[A-HJ-NP-Z2-9]{8}$/
 export default function Party() {
@@ -351,7 +369,12 @@ export default function Party() {
       nav(roomPath(room.roomId.slice(2)) + '/lounge', { replace: true })
     } catch (e) {
       if (e instanceof Expired) expire()
-      else setError(message(e))
+      else
+        setError(
+          message(e) === 'RATE_LIMITED'
+            ? 'Please wait before requesting another message.'
+            : message(e),
+        )
     } finally {
       setBusy(false)
     }
@@ -468,6 +491,7 @@ function Workspace({
     [offline, setOffline] = useState(''),
     [copied, copy] = useState(false)
   const last = useRef<HTMLDivElement>(null)
+  const audio = useMusic(r)
   const host = !!r && r.hostId === r.selfId
   const current = page === 'manage' && !host ? 'lounge' : page
   const me = r?.members.find((x) => x.id === r.selfId)
@@ -571,7 +595,12 @@ function Workspace({
       return true
     } catch (e) {
       if (e instanceof Expired) expire()
-      else setError(message(e))
+      else
+        setError(
+          message(e) === 'RATE_LIMITED'
+            ? 'Please wait before requesting another message.'
+            : message(e),
+        )
       return false
     } finally {
       setBusy(false)
@@ -689,8 +718,11 @@ function Workspace({
             <Crown size={16} /> {r.announcement}
           </div>
         )}
+        <History r={r} />
         {r.closed[current] ? (
           <p>The host paused this activity. You can use the other channels.</p>
+        ) : ['gifts', 'fireside', 'music', 'booth'].includes(current) ? (
+          <Club r={r} act={act} busy={busy} page={current} audio={audio} />
         ) : current === 'lounge' ? (
           <>
             <div className="welcome">
@@ -753,7 +785,10 @@ function Workspace({
         ) : current === 'trivia' ? (
           <Trivia r={r} busy={busy} act={act} />
         ) : current === 'recap' ? (
-          <Recap r={r} busy={busy} act={act} />
+          <>
+            <StoryPanel r={r} busy={busy} act={act} />
+            <Recap r={r} busy={busy} act={act} />
+          </>
         ) : r.social[current] ? (
           <Social r={r} busy={busy} act={act} game={current} />
         ) : current === 'board' ? (
@@ -911,6 +946,7 @@ function Workspace({
         ) : (
           host && (
             <>
+              <Stats r={r} labels={pages} />
               <form
                 className="composer"
                 onSubmit={(e) => {

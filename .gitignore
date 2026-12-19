@@ -27,3 +27,7 @@ dist/
 # Editor
 .vscode/
 .idea/
+
+/site.zip
+/site.partial
+/backend/wheelhouse/
