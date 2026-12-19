@@ -10,16 +10,7 @@ import {
   Star,
 } from 'lucide-react'
 
-import Login from './pages/Login'
-import CreateRoom from './pages/CreateRoom'
-import JoinRoom from './pages/JoinRoom'
-import Room from './pages/Room'
-import Activities from './pages/Activities'
-import Warmup from './pages/Warmup'
-import Trivia from './pages/Trivia'
-import SharedTree from './pages/SharedTree'
-import Planning from './pages/Planning'
-
+import Party from './Party'
 import './App.css'
 
 function HomePage() {
@@ -228,15 +219,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/create-room" element={<CreateRoom />} />
-      <Route path="/join-room" element={<JoinRoom />} />
-      <Route path="/room" element={<Room />} />
-      <Route path="/activities" element={<Activities />} />
-      <Route path="/planning" element={<Planning />} />
-      <Route path="/warmup" element={<Warmup />} />
-      <Route path="/trivia" element={<Trivia />} />
-      <Route path="/shared-tree" element={<SharedTree />} />
+      <Route path="*" element={<Party />} />
     </Routes>
   )
 }
